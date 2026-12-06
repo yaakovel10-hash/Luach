@@ -1,6 +1,6 @@
 // לוח שנה – שומר את האפליקציה בטלפון כדי שתיפתח מיד, גם בלי אינטרנט.
 // האירועים עצמם נשמרים בזיכרון של הדפדפן (localStorage), לא כאן.
-const CACHE = "luach-v4";
+const CACHE = "luach-v5";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
