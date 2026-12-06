@@ -652,17 +652,30 @@ function pzEnd(e){
 }
 document.addEventListener('touchend',pzEnd);document.addEventListener('touchcancel',pzEnd);
 function zoomTo(view,dir,p){
-  main.style.transition='transform .2s var(--ease-in),opacity .2s var(--ease-in)';
-  main.style.transform='scale('+(dir>0?1.3:0.75)+')';main.style.opacity='0';
-  setTimeout(()=>{
-    if(p&&p.rd!=null){S.sel=S.cursor=p.rd}
-    S.view=view;if(view==='month')S.open=false;saveUI();lastView=view;
-    main.style.transition='none';main.style.transform='scale('+(dir>0?0.86:1.14)+')';main.style.transformOrigin='50% 35%';
-    render();window.scrollTo(0,0);void main.offsetWidth;
-    main.style.transition='transform .5s var(--ease),opacity .38s var(--ease)';main.style.transform='';main.style.opacity='';
-    setTimeout(()=>{main.style.transition='';main.style.transformOrigin=''},520);
-  },200);
+  // a frozen copy of the old view keeps growing/shrinking and fades out while the new view fades in under it
+  const r=main.getBoundingClientRect(),cs=getComputedStyle(main);
+  const ghost=main.cloneNode(true);ghost.removeAttribute('id');ghost.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+  Object.assign(ghost.style,{position:'fixed',left:r.left+'px',top:(r.top)+'px',width:r.width+'px',margin:'0',zIndex:'4',pointerEvents:'none',
+    transform:cs.transform==='none'?'':cs.transform,transformOrigin:cs.transformOrigin,opacity:cs.opacity,transition:'none',willChange:'transform,opacity,filter'});
+  ghost.setAttribute('aria-hidden','true');
+  // the copy is laid out from its own box, so undo the transform before measuring
+  ghost.style.transform='none';document.body.appendChild(ghost);ghost.style.transform=cs.transform==='none'?'':cs.transform;
+  const ox=p?p.mx:innerWidth/2,oy=p?p.my:innerHeight/2;
+  if(p&&p.rd!=null){S.sel=S.cursor=p.rd}
+  S.view=view;if(view==='month')S.open=false;saveUI();lastView=view;
+  main.style.transition='none';main.style.transform='none';main.style.opacity='0';
+  render();window.scrollTo(0,0);
+  const nr=main.getBoundingClientRect();
+  main.style.transformOrigin=(ox-nr.left)+'px '+(oy-nr.top)+'px';
+  main.style.transform='scale('+(dir>0?0.9:1.12)+')';void main.offsetWidth;
+  requestAnimationFrame(()=>{
+    ghost.style.transition='transform .5s var(--ease),opacity .4s ease,filter .4s ease';
+    ghost.style.transform='scale('+(dir>0?1.45:0.72)+')';ghost.style.opacity='0';ghost.style.filter='blur(3px)';
+    main.style.transition='transform .55s var(--ease),opacity .32s ease';main.style.transform='';main.style.opacity='';
+  });
+  setTimeout(()=>{ghost.remove();main.style.transition='';main.style.transformOrigin=''},620);
 }
+
 
 /* ================= tap, long press and drag ================= */
 let lp=null,noClick=false;
