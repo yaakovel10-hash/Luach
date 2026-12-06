@@ -1,11 +1,11 @@
 // לוח שנה – שומר את האפליקציה בטלפון כדי שתיפתח מיד, גם בלי אינטרנט.
 // האירועים עצמם נשמרים בזיכרון של הדפדפן (localStorage), לא כאן.
-const CACHE = "luach-v13";
+const CACHE = "luach-v14";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
-  "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap"
+  "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap",
 ];
 const CACHEABLE = ["https://www.gstatic.com/firebasejs/", "https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
 
@@ -21,16 +21,31 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
   const mine = same && url.pathname.startsWith(new URL(self.registration.scope).pathname);
-  // the page: from the network when there is one (so updates arrive), otherwise the saved copy
+  // the page: opens instantly from the saved copy; a newer version is fetched in the background
   if (req.mode === "navigate" || (mine && /\/(index\.html)?$/.test(url.pathname))) {
     e.respondWith((async () => {
-      try {
-        const res = await fetch(new Request(url.origin + url.pathname, { cache: "no-cache", credentials: "same-origin" }));
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); }
+      const hit = await caches.match("./index.html");
+      const hitCopy = hit ? hit.clone() : null; // kept for comparing with the new version
+      const net = fetch(new Request(url.origin + url.pathname, { cache: "no-cache", credentials: "same-origin" })).then(async res => {
+        if (res.ok) {
+          const fresh = await res.clone().text();
+          const old = hitCopy ? await hitCopy.text() : null;
+          const c = await caches.open(CACHE);
+          await c.put("./index.html", res.clone());
+          if (old !== null && old !== fresh) {
+            // tell the page that is opening now (wait until it exists), and any other open window
+            for (let i = 0; i < 20; i++) {
+              const cl = e.resultingClientId && await self.clients.get(e.resultingClientId);
+              if (cl) { cl.postMessage({ type: "updated" }); break; }
+              await new Promise(r => setTimeout(r, 250));
+            }
+            for (const cl of await self.clients.matchAll({ type: "window" })) if (cl.id !== e.resultingClientId) cl.postMessage({ type: "updated" });
+          }
+        }
         return res;
-      } catch (_) {
-        return (await caches.match("./index.html")) || (await caches.match("./")) || Response.error();
-      }
+      });
+      if (hit) { e.waitUntil(net.catch(() => null)); return hit; }
+      try { return await net; } catch (_) { return (await caches.match("./")) || Response.error(); }
     })());
     return;
   }

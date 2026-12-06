@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="לוח שנה">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* VOICE: the phone's own calendar - quiet, dark, big numbers, nothing but the month
    IDEA: the Samsung calendar look the user lives in: rounded dark tiles, red Shabbat, blue Friday, white "today" square
@@ -27,7 +27,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{overscroll-behavior:none}
 html{overflow-x:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Samsung One","SamsungOneHebrew","Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,"Samsung One","SamsungOneHebrew","Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .hd{font:inherit}
@@ -287,7 +287,7 @@ let local=LS.get('local',[]);      // events made on this device (+ delete marks
 let gev=LS.get('gev',[]);          // cached Google events
 let G=Object.assign({at:0,wins:[]},LS.get('g',{}));
 const saveUI=()=>LS.set('ui',{mode:S.mode,view:S.view,f:S.f});
-const saveData=()=>{LS.set('local',local);LS.set('gev',gev);LS.set('g',{at:G.at,wins:G.wins})};
+const saveData=()=>{evMemo=null;LS.set('local',local);LS.set('gev',gev);LS.set('g',{at:G.at,wins:G.wins})};
 const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Jerusalem'}catch(e){return 'Asia/Jerusalem'}})();
 
 const GM=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
@@ -296,7 +296,7 @@ const WD=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
 const WDL=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=rd=>ymd(rd).map((v,i)=>String(v).padStart(i?2:4,'0')).join('-');
-const rdIso=s=>{const[a,b,c]=s.slice(0,10).split('-').map(Number);return rdFromYMD(a,b,c)};
+const rdMemo=new Map();const rdIso=s=>{let v=rdMemo.get(s);if(v===undefined){const[a,b,c]=s.slice(0,10).split('-').map(Number);v=rdFromYMD(a,b,c);rdMemo.set(s,v)}return v};
 const hebStr=rd=>{const h=hebFromRD(rd);return gem(h.d)+' '+hmName(h.m,h.y)+' '+gem(h.y)};
 const gregStr=rd=>{const[y,m,d]=ymd(rd);return d+' ב'+GM[m-1]+' '+y};
 const prim=rd=>{if(S.mode==='heb')return gem(hebFromRD(rd).d);return String(ymd(rd)[2])};
@@ -310,15 +310,22 @@ function sameAnniv(ev,rd){
     let ad=Math.min(a.d,mLen(am,b.y));return am===b.m&&ad===b.d}
   return rd<=rdIso(ev.end||ev.start);
 }
-function evList(){
+let evMemo=null;
+function evIndex(){
+  if(evMemo&&evMemo.l===local&&evMemo.g===gev&&evMemo.n===local.length+gev.length)return evMemo;
   const dead=new Set(local.filter(e=>e.tomb).map(e=>e.gid));
   const owned=new Set(local.filter(e=>e.gid&&!e.tomb).map(e=>e.gid));
-  return local.filter(e=>!e.tomb).concat(gev.filter(e=>!dead.has(e.gid)&&!(e.series&&dead.has(e.series))&&!owned.has(e.gid)));
+  const list=local.filter(e=>!e.tomb).concat(gev.filter(e=>!dead.has(e.gid)&&!(e.series&&dead.has(e.series))&&!owned.has(e.gid)));
+  const day=new Map(),rec=[];
+  for(const e of list){if(e.recur){rec.push(e);continue}const a=rdIso(e.start),b=Math.min(rdIso(e.end||e.start),a+400);
+    for(let r=a;r<=b;r++){let x=day.get(r);if(!x)day.set(r,x=[]);x.push(e)}}
+  return evMemo={l:local,g:gev,n:local.length+gev.length,list,day,rec};
 }
+function evList(){return evIndex().list}
 function itemsFor(rd){
   const out=[];
   for(const h of holOn(rd)){if(h.k==='rc'&&!S.f.rc)continue;if(h.k!=='hol'&&h.k!=='rc'&&!S.f.minor)continue;out.push({k:h.k,t:h.n,o:0})}
-  for(const e of evList()){if(!sameAnniv(e,rd))continue;if(e.type==='bday'&&!S.f.bday)continue;
+  const X=evIndex();for(const e of (X.day.get(rd)||[]).concat(X.rec)){if(!sameAnniv(e,rd))continue;if(e.type==='bday'&&!S.f.bday)continue;
     out.push({k:e.type==='bday'?'bday':'ev',t:e.title,e,tm:e.allDay?'':e.t1,o:e.type==='bday'?1:(e.allDay?2:3),pend:!!e.pending})}
   return out.sort((a,b)=>a.o-b.o||(a.tm||'').localeCompare(b.tm||''));
 }
@@ -812,8 +819,16 @@ let busy=false,cals=null;
 G.msg='';G.st='none';
 const tok=()=>{const t=LS.get('tok',null);return t&&t.exp>Date.now()+60000?t.t:null};
 const keepTok=c=>{if(c&&c.accessToken){LS.set('tok',{t:c.accessToken,exp:Date.now()+55*60000});LS.set('was',1);return true}return false};
+let fbP=null;
+function loadFB(){
+  if(window.firebase&&window.firebase.auth)return Promise.resolve();if(fbP)return fbP;
+  const add=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+  fbP=add('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(()=>add('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js')).catch(e=>{fbP=null;throw e});
+  return fbP;
+}
 function fbAuth(){if(!window.firebase)return null;let a;try{a=firebase.app('luach')}catch(e){a=firebase.initializeApp(FIREBASE_CONFIG,'luach')}return a.auth()}
 async function login(){
+  if(!(window.firebase&&window.firebase.auth)){try{await loadFB()}catch(e){}}
   const a=fbAuth();if(!a)throw Object.assign(new Error('nofb'),{code:'nofb'});
   const p=new firebase.auth.GoogleAuthProvider();SCOPES.forEach(s=>p.addScope(s));
   const hint=LS.get('email','');p.setCustomParameters(hint?{login_hint:hint}:{prompt:'select_account'});
@@ -821,7 +836,7 @@ async function login(){
   catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){LS.set('redir',1);await a.signInWithRedirect(p);return false}throw e}
   return true;
 }
-function redirectBack(){if(!LS.get('redir',0))return;LS.set('redir',0);const a=fbAuth();if(!a)return;
+async function redirectBack(){if(!LS.get('redir',0))return;LS.set('redir',0);try{await loadFB()}catch(e){return}const a=fbAuth();if(!a)return;
   a.getRedirectResult().then(r=>{if(r&&keepTok(r.credential)){if(r.user&&r.user.email)LS.set('email',r.user.email);syncAll()}}).catch(e=>{const[st,m,b]=errMsg(e);setG(st,m,b)})}
 async function gf(path,opt={}){
   const t=tok();if(!t)throw Object.assign(new Error('token'),{code:'token'});
@@ -926,9 +941,14 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 render();
 redirectBack();
 if(navigator.onLine&&tok())syncAll();else{const[st,m,b]=navigator.onLine?errMsg({code:'token'}):['off','אין אינטרנט. מוצגים הנתונים השמורים במכשיר.'];setG(st,m,b)}
+setTimeout(()=>{const go=()=>loadFB().catch(()=>{});'requestIdleCallback' in window?requestIdleCallback(go,{timeout:4000}):go()},2500);
 if('serviceWorker' in navigator){
   // when a new version of the app arrives, switch to it right away (once)
   const had=!!navigator.serviceWorker.controller;let swapped=false;
+  let touched=false;['touchstart','mousedown','keydown'].forEach(t=>addEventListener(t,()=>touched=true,{once:true,passive:true}));
+  let pendingUpd=false;
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='updated'){if(!touched&&performance.now()<5000)location.reload();else pendingUpd=true}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&pendingUpd)location.reload()});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!swapped){swapped=true;location.reload()}});
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 }
