@@ -46,10 +46,11 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .ib:active{background:var(--tile)}
 .ib svg.i{width:28px;height:28px}
 .bdg{position:absolute;top:8px;left:7px;width:9px;height:9px;border-radius:50%;background:var(--sat)}
-.ttl{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:0 4px;white-space:nowrap;overflow:hidden;line-height:1.1}
+.ttl{flex:1;display:flex;align-items:center;gap:10px;padding:0 4px;white-space:nowrap;overflow:hidden;line-height:1.1}
 .ttl b{font-size:30px;font-weight:700;letter-spacing:-.3px}
 .ttl .mn{font-style:normal;font-size:.5em;font-weight:500;color:var(--mute);vertical-align:.35em;margin-inline-start:2px}
-.subb{border:0;background:none;padding:2px 2px 4px;margin:-1px 0 -6px;font-size:14px;max-width:100%;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:8px;min-height:26px}
+.subb{border:0;background:none;padding:4px 6px;margin:0 -6px;font-size:17px;font-weight:500;color:light-dark(#5c5f66,#b0b0b0);display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;max-width:100%;overflow:hidden;border-radius:10px;min-height:40px;justify-content:center}
+.subb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .subb:active{background:var(--tile)}
 .subb:empty{display:none}
 .sel-only{display:none}
@@ -421,8 +422,8 @@ function render(){
   const[a,b]=visibleRange();ensureLater(a-31,b+31);
 }
 const gmN=m=>GM[m-1]+' ('+m+')';
-function monthsOnly(a,b){if(S.mode==='heb'){const x=ymd(a)[1],y=ymd(b)[1];return x===y?gmN(x):gmN(x)+' – '+gmN(y)}const h1=hebFromRD(a),h2=hebFromRD(b);return h1.m===h2.m?hmName(h1.m,h1.y):hmName(h1.m,h1.y)+'–'+hmName(h2.m,h2.y)}
-function setTitle(main1,sub1){$('ttl').innerHTML=esc(main1).replace(/ \((\d{1,2})\)/,' <i class="mn">$1</i>');$('sub').textContent=sub1||''}
+function monthsOnly(a,b){if(S.mode==='heb'){const x=ymd(a)[1],y=ymd(b)[1];return x===y?gmN(x):gmN(x)+' – '+gmN(y)}const h1=hebFromRD(a),h2=hebFromRD(b);return h1.m===h2.m?hmName(h1.m,h1.y):hmName(h1.m,h1.y)+' – '+hmName(h2.m,h2.y)}
+function setTitle(main1,sub1){$('ttl').innerHTML=esc(main1).replace(/ \((\d{1,2})\)/,' <i class="mn">$1</i>');$('sub').innerHTML=(sub1||'').split(' – ').filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')}
 const SHORT=[[/^ערב ראש השנה/,'ערב ר״ה'],[/^ערב יום כיפור/,'ערב יוה״כ'],[/^חול המועד/,'חוה״מ'],[/^הושענא רבה/,'הושע״ר'],[/^שמיני עצרת/,'שמח״ת'],[/^חנוכה/,'חנוכה'],[/^צום עשרה בטבת/,'י׳ בטבת'],[/^תענית אסתר/,'ת׳ אסתר'],[/^שביעי של פסח/,'שביעי פסח'],[/^צום י״ז בתמוז/,'י״ז בתמוז'],[/^ראש חודש/,'ר״ח']];
 function shortName(it){if(it.e)return it.t;for(const[re,v]of SHORT)if(re.test(it.t))return v;return it.t.split(' · ')[0]}
 function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClientRect().bottom;const vh=window.visualViewport?visualViewport.height:innerHeight;return Math.max(64,Math.floor((vh-hb-40-96-(weeks-1)*4)/weeks))}
