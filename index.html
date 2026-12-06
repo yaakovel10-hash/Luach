@@ -79,7 +79,7 @@ main{touch-action:pan-y;max-width:980px;margin:auto;padding:0 10px calc(96px + e
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;padding:4px 0 8px;color:var(--ink)}
 .wk .f5{color:var(--fri)}.wk .f6{color:var(--sat)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.cell{background:var(--tile);border-radius:8px;padding:5px 3px 4px;position:relative;overflow:hidden;contain:layout paint;height:var(--rh);transition:height .48s var(--ease),background-color .25s,box-shadow .25s}
+.cell{background:var(--tile);border-radius:8px;padding:5px 3px 4px;position:relative;overflow:hidden;contain:layout paint;height:var(--rh);transition:height .48s var(--ease),background-color .2s ease,box-shadow .25s}
 .dn{display:flex;flex-direction:column;align-items:center;line-height:1.1;margin-bottom:3px}
 .dn b{font-size:19px;font-weight:500;padding:1px 4px;border-radius:7px;min-width:28px;text-align:center}
 .dn small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;max-width:100%;max-height:16px;transition:max-height .42s var(--ease),opacity .3s}
@@ -99,7 +99,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .cell.out .dn{opacity:.28}.cell.out .ch,.cell.out .more{opacity:.3;filter:grayscale(.7)}
 .cell.tdy .dn b{background:var(--ink);color:var(--bg)}
 .cell.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--selb)}
-.cell.insel{background:light-dark(#d9dbe0,#3a3a3a);box-shadow:none;transition:background-color .12s}
+.cell.insel{background:light-dark(#d9dbe0,#3a3a3a);box-shadow:none}
 .ch{margin-top:2px;font-size:12px;line-height:1.25;border-radius:4px;padding:1px 3px;overflow:hidden;background:var(--chip);color:#fff;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:normal;word-break:keep-all;text-align:center;letter-spacing:-.2px}
 .ch.uev{overflow-wrap:anywhere;word-break:normal}
 .grid.compact .ch{-webkit-line-clamp:1}
@@ -123,7 +123,8 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .ah{font-size:15px;color:var(--mute);margin:18px 8px 8px;display:flex;justify-content:space-between;gap:8px}
 .ah b{color:var(--ink);font-weight:600}
 .wrow{display:flex;gap:10px;background:var(--tile);border-radius:14px;padding:10px;margin-bottom:6px;min-height:72px;touch-action:manipulation}
-.wrow.insel{background:light-dark(#d9dbe0,#3a3a3a);box-shadow:none;transition:background-color .12s}
+.wrow.insel{background:light-dark(#d9dbe0,#3a3a3a);box-shadow:none}
+.wrow,.mg span{transition:background-color .2s ease}
 .wrow .wd{flex:0 0 58px;text-align:center;line-height:1.15}
 .wrow .wd i{font-style:normal;font-size:13px;color:var(--mute);display:block}
 .wrow .wd b{font-size:24px;font-weight:600;display:inline-block;padding:0 5px;border-radius:7px}
@@ -190,7 +191,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .ptr.back{transition:transform .35s var(--ease),opacity .25s}
 .ptr.spin svg{animation:ptrspin .7s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
-.selchip{position:fixed;z-index:8;left:0;top:0;border:0;border-radius:20px;background:light-dark(#5f6168,#5a5a5a);color:#fff;padding:7px 14px;text-align:center;box-shadow:0 4px 14px #0007;opacity:0;pointer-events:none;transform:translate(var(--x),var(--y)) scale(.85);transition:opacity .18s,transform .22s var(--ease);white-space:nowrap;line-height:1.2}
+.selchip{will-change:transform;position:fixed;z-index:8;left:0;top:0;border:0;border-radius:20px;background:light-dark(#5f6168,#5a5a5a);color:#fff;padding:7px 14px;text-align:center;box-shadow:0 4px 14px #0007;opacity:0;pointer-events:none;transform:translate(var(--x),var(--y)) scale(.85);transition:opacity .2s,transform .32s var(--ease);white-space:nowrap;line-height:1.2}
 .selchip.on{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}
 body.selmode .selchip.on{pointer-events:auto}
 .selchip b{display:block;font-size:15px;font-weight:600}.selchip small{display:block;font-size:12px;opacity:.8}
@@ -731,7 +732,9 @@ function zoomTo(view,dir,p){
 
 /* ================= tap, long press and drag ================= */
 let lp=null,noClick=false;
-const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('#main [data-rd]'):null};
+const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest?el.closest('#main [data-rd]'):null;if(c)return c;
+  if(!el||!el.closest||!el.closest('#main .grid,#main .mg'))return null;let best=null,bd=1e9;
+  el.closest('.grid,.mg').querySelectorAll('[data-rd]').forEach(k=>{const r=k.getBoundingClientRect(),dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),d=dx*dx+dy*dy;if(d<bd){bd=d;best=k}});return best};
 /* ----- how long a range is: "62 ימים (חודשיים ויומיים)" ----- */
 function gAddM(rd,k){let[y,m,d]=ymd(rd);m+=k;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;const last=rdFromYMD(m===12?y+1:y,m===12?1:m+1,1)-rdFromYMD(y,m,1);return rdFromYMD(y,m,Math.min(d,last))}
 function hAddM(rd,k){const h=hebFromRD(rd);let y=h.y,list=monthsOfHebYear(y),i=list.indexOf(h.m)+k;
@@ -757,7 +760,11 @@ function placeChip(){const ch=$('selchip');const c=chipEnd!=null&&main.querySele
   ch.style.setProperty('--x',x+'px');ch.style.setProperty('--y',y+'px');ch.classList.add('on')}
 const hideSpan=()=>{$('selchip').classList.remove('on');chipEnd=null};
 $('selchip').onclick=()=>{if(!S.range)return;const[a,b]=S.range;clearRange();openAdd(a,b)};
-function paint(){const a=Math.min(lp.a,lp.b),b=Math.max(lp.a,lp.b);main.querySelectorAll('[data-rd]').forEach(c=>c.classList.toggle('insel',+c.dataset.rd>=a&&+c.dataset.rd<=b));showSpan(a,b,lp.b)}
+function paint(){const a=Math.min(lp.a,lp.b),b=Math.max(lp.a,lp.b),from=lp.pb==null?lp.a:lp.pb;lp.pb=lp.b;
+  main.querySelectorAll('[data-rd]').forEach(c=>{const rd=+c.dataset.rd,on=rd>=a&&rd<=b;if(c.classList.contains('insel')===on)return;
+    // a wave from where the finger was to where it is now
+    c.style.transitionDelay=Math.min(Math.abs(rd-from),24)*13+'ms';c.classList.toggle('insel',on)});
+  showSpan(a,b,lp.b)}
 function startLP(x,y,t){if(S.view==='day')return;if(S.range&&!t.closest('.grid,.wrow,.mg'))return;const c=t.closest&&t.closest('[data-rd]');if(!c)return;lp={x,y,a:+c.dataset.rd,b:+c.dataset.rd,on:false};lp.tm=setTimeout(()=>{if(!lp)return;lp.on=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}paint()},380)}
 function moveLP(x,y,ev){if(!lp)return false;if(!lp.on){if(Math.hypot(x-lp.x,y-lp.y)>10){clearTimeout(lp.tm);lp=null}return false}ev.preventDefault();const c=cellAt(x,y);if(c&&+c.dataset.rd!==lp.b){lp.b=+c.dataset.rd;paint()}
   if(S.view==='month'){const g=$('grid');if(g){const r=g.getBoundingClientRect();const edge=y>r.bottom-26?1:y<r.top+26?-1:0;
@@ -772,7 +779,7 @@ function showEdge(e){const h=$('edgeh');if(!e){h.className='edgeh';return}const 
 function endLP(ev){if(!lp)return;clearTimeout(lp.tm);clearTimeout(lp.et);showEdge(0);const s=lp;lp=null;if(!s.on)return;
   ev.preventDefault();noClick=true;setTimeout(()=>noClick=false,400);setRange(Math.min(s.a,s.b),Math.max(s.a,s.b),s.b)}
 function setRange(a,b,end){S.range=[a,b];document.body.classList.add('selmode');applyRange();showSpan(a,b,end==null?b:end);updatePill()}
-function clearRange(){if(!S.range)return;S.range=null;document.body.classList.remove('selmode');main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'));hideSpan();updatePill()}
+function clearRange(){if(!S.range)return;main.querySelectorAll('.insel').forEach(c=>c.style.transitionDelay='0ms');S.range=null;document.body.classList.remove('selmode');main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'));hideSpan();updatePill()}
 function applyRange(){if(S.range)requestAnimationFrame(placeChip);const r=S.range;main.querySelectorAll('[data-rd]').forEach(c=>c.classList.toggle('insel',!!r&&+c.dataset.rd>=r[0]&&+c.dataset.rd<=r[1]))}
 $('cansel').onclick=clearRange;
 $('editsel').onclick=()=>{const[a,b]=S.range;clearRange();openAdd(a,b)};
