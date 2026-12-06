@@ -181,11 +181,17 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .edgeh i{position:absolute;bottom:0;right:0;height:3px;width:100%;background:#fff;transform-origin:right;transform:scaleX(0)}
 .edgeh.on i{animation:edgefill .65s linear infinite}
 @keyframes edgefill{to{transform:scaleX(1)}}
+.ptr{position:fixed;z-index:6;top:calc(64px + env(safe-area-inset-top));left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:var(--panel);color:var(--mute);display:grid;place-items:center;box-shadow:0 4px 14px #0006;opacity:0;transform:translateY(-30px);pointer-events:none}
+.ptr.ready{color:#fff;background:var(--acc)}
+.ptr.back{transition:transform .35s var(--ease),opacity .25s}
+.ptr.spin svg{animation:ptrspin .7s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 body.selmode .spanb{top:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
 .spanb b{display:block;font-size:20px;font-weight:700;white-space:nowrap}
 .spanb small{display:block;font-size:13px;opacity:.7;white-space:nowrap}
 .dur{font-size:14px;color:var(--acc);margin:-4px 0 10px;min-height:20px}
 </style>
+<div class="ptr" id="ptr" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></div>
 <div class="spanb" id="spanb" aria-live="polite"><b></b><small></small></div>
 <div class="edgeh" id="edgeh"><span></span><i></i></div>
 <button class="pill" id="pill"><span id="pillt">הוסף</span><svg class="i" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
@@ -587,6 +593,14 @@ function slideTo(dir,change){
     me.t2=setTimeout(()=>{if(sl===me){main.style.transition='';sl=null}},500);
   },180);
 }
+const PTR_GO=72;
+function ptrFrame(dy){const d=Math.min(120,Math.max(0,dy*0.5)),el=$('ptr');
+  el.style.opacity=String(Math.min(1,d/40));el.style.transform='translateY('+(d-30)+'px)';
+  el.querySelector('svg').style.transform='rotate('+(d*4)+'deg)';el.classList.toggle('ready',d>=PTR_GO)}
+function ptrEnd(dy){const d=Math.min(120,Math.max(0,dy*0.5)),el=$('ptr');el.classList.add('back');
+  if(d>=PTR_GO){el.style.transform='translateY(42px)';el.style.opacity='1';el.querySelector('svg').style.transform='';el.classList.add('spin','ready');
+    setTimeout(()=>location.reload(),450)}
+  else{el.style.transform='translateY(-30px)';el.style.opacity='0';el.classList.remove('ready')}}
 function vSetup(g){
   const dp=$('dp'),weeks=g.children.length/7,full=fullRowH(weeks);
   let sel=S.sel;const m=monthOf(S.cursor);if(!(sel>=m.s&&sel<m.s+m.n))sel=TODAY>=m.s&&TODAY<m.s+m.n?TODAY:m.s;
@@ -622,19 +636,24 @@ document.addEventListener('touchmove',e=>{
   if(!gs.lock){
     const ax=Math.abs(gs.dx),ay=Math.abs(gs.dy);if(ax<8&&ay<8)return;
     if(ax>=ay*0.85)gs.lock='h';
-    else if(ay>ax*1.25||ay>22){if(S.view==='month'&&gs.g&&$('grid'))gs.lock='v';else{gs=null;return}}
+    else if(ay>ax*1.25||ay>22){
+      const folded=S.view==='month'&&S.open;
+      if(gs.dy>0&&window.scrollY<=0&&!(folded&&gs.g)&&!S.range)gs.lock='p';
+      else if(S.view==='month'&&gs.g&&$('grid'))gs.lock='v';else{gs=null;return}}
     else return;
     if(lp){clearTimeout(lp.tm);lp=null}
-    if(gs.lock==='h')main.style.transition='none';else gs.v=vSetup($('grid'));
+    if(gs.lock==='h')main.style.transition='none';else if(gs.lock==='v')gs.v=vSetup($('grid'));else $('ptr').classList.remove('back','spin');
   }
   e.preventDefault();
   if(!gRaf)gRaf=requestAnimationFrame(()=>{gRaf=0;if(!gs)return;
+    if(gs.lock==='p'){ptrFrame(gs.dy);return}
     if(gs.lock==='h'){const w=innerWidth;main.style.transform='translateX('+(gs.dx*0.92)+'px)';main.style.opacity=String(1-Math.min(.6,Math.abs(gs.dx)/w*0.8))}
     else vFrame(gs.v,gs.dy)});
 },{passive:false});
 function gEnd(){
   if(!gs||!gs.lock){gs=null;return}
   const g=gs;gs=null;cancelAnimationFrame(gRaf);gRaf=0;noClick=true;setTimeout(()=>noClick=false,350);
+  if(g.lock==='p'){ptrEnd(g.dy);return}
   if(g.lock==='h'){
     const w=innerWidth,go=Math.abs(g.dx)>w*0.2||(Math.abs(g.vx)>0.4&&Math.sign(g.vx)===Math.sign(g.dx));
     if(go&&g.dx!==0){const dir=g.dx>0?1:-1;slideTo(dir,()=>step(dir))}
