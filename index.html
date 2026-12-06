@@ -46,11 +46,14 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .ib:active{background:var(--tile)}
 .ib svg.i{width:28px;height:28px}
 .bdg{position:absolute;top:8px;left:7px;width:9px;height:9px;border-radius:50%;background:var(--sat)}
-.ttl{flex:1;display:flex;align-items:center;gap:10px;padding:0 4px;white-space:nowrap;overflow:hidden;line-height:1.1}
-.ttl b{font-size:30px;font-weight:700;letter-spacing:-.3px}
+.ttl{flex:1;display:flex;align-items:center;gap:8px;padding:0 4px;white-space:nowrap;overflow:hidden;line-height:1.1}
+.ttl b{flex:none;font-size:30px;font-weight:700;letter-spacing:-.3px}
 .ttl .mn{font-style:normal;font-size:.5em;font-weight:500;color:var(--mute);vertical-align:.35em;margin-inline-start:2px}
-.subb{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:40px;max-width:100%;overflow:hidden}
-.subp{border:0;background:none;font:inherit;font-size:17px;font-weight:500;line-height:1.2;color:light-dark(#5c5f66,#b0b0b0);padding:2px 8px;margin:0 -8px;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% + 16px)}
+.subb{display:flex;align-items:center;flex-wrap:nowrap;min-height:40px;min-width:0;overflow:hidden}
+.subp{flex:none}
+.subb.tight{flex-direction:column;align-items:flex-start;justify-content:center}.subb.tight .sep{display:none}.subb.tight .subp{font-size:14px;padding:1px 4px;flex:0 1 auto;max-width:100%}
+.subb .sep{color:var(--mute);font-size:16px;padding:0 1px;flex:none}
+.subp{border:0;background:none;font:inherit;font-size:16px;font-weight:500;line-height:1.2;color:light-dark(#5c5f66,#b0b0b0);padding:6px 4px;margin:0;min-width:0;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% + 16px)}
 .subp:active{background:var(--tile);color:var(--ink)}
 
 .sel-only{display:none}
@@ -422,22 +425,26 @@ function render(){
   $('hebsw').setAttribute('aria-checked',S.mode==='heb');
   $('tdn').textContent=S.mode==='heb'?gem(hebFromRD(TODAY).d).replace(/[׳״]/g,''):String(ymd(TODAY)[2]);
   ({day:rDay,week:rWeek,month:rMonth,year:rYear,agenda:rAgenda})[S.view]();
-  applyRange();
+  applyRange();fitSub();
   if(lastView!==S.view){if(lastView){main.classList.remove('vin');void main.offsetWidth;main.classList.add('vin')}lastView=S.view}
   updatePill();
   renderStat();
   const[a,b]=visibleRange();ensureLater(a-31,b+31);
 }
 const gmN=m=>GM[m-1]+' ('+m+')';
-function monthsOnly(a,b){if(S.mode==='heb'){const x=ymd(a)[1],y=ymd(b)[1];return x===y?gmN(x):gmN(x)+' – '+gmN(y)}const h1=hebFromRD(a),h2=hebFromRD(b);return h1.m===h2.m?hmName(h1.m,h1.y):hmName(h1.m,h1.y)+' – '+hmName(h2.m,h2.y)}
-function setTitle(main1,sub1,tg){$('ttl').innerHTML=esc(main1).replace(/ \((\d{1,2})\)/,' <i class="mn">$1</i>');$('sub').innerHTML=(sub1||'').split(' – ').filter(Boolean).map((x,i)=>'<button class="subp"'+(tg&&tg[i]!=null?' data-rd="'+tg[i]+'"':'')+'>'+esc(x)+'</button>').join('')}
+function fitSub(){const sb=$('sub');if(sb.scrollWidth<=sb.clientWidth+1)return;
+  const sh=(sb.dataset.short||'').split(' – ');if(sh[0])sb.querySelectorAll('.subp').forEach((b,i)=>{if(sh[i])b.textContent=sh[i]});
+  if(sb.scrollWidth>sb.clientWidth+1)sb.classList.add('tight')}
+addEventListener('resize',()=>requestAnimationFrame(fitSub));
+function monthsOnly(a,b){if(S.mode==='heb'){const x=ymd(a)[1],y=ymd(b)[1];return x===y?GM[x-1]:GM[x-1]+' – '+GM[y-1]}const h1=hebFromRD(a),h2=hebFromRD(b);return h1.m===h2.m?hmName(h1.m,h1.y):hmName(h1.m,h1.y)+' – '+hmName(h2.m,h2.y)}
+function setTitle(main1,sub1,tg,short){$('ttl').innerHTML=esc(main1).replace(/ \((\d{1,2})\)/,' <i class="mn">$1</i>');const sb=$('sub');sb.classList.remove('tight');sb.dataset.short=short||'';sb.innerHTML=(sub1||'').split(' – ').filter(Boolean).map((x,i)=>'<button class="subp"'+(tg&&tg[i]!=null?' data-rd="'+tg[i]+'"':'')+'>'+esc(x)+'</button>').join('<span class="sep">–</span>')}
 const SHORT=[[/^ערב ראש השנה/,'ערב ר״ה'],[/^ערב יום כיפור/,'ערב יוה״כ'],[/^חול המועד/,'חוה״מ'],[/^הושענא רבה/,'הושע״ר'],[/^שמיני עצרת/,'שמח״ת'],[/^חנוכה/,'חנוכה'],[/^צום עשרה בטבת/,'י׳ בטבת'],[/^תענית אסתר/,'ת׳ אסתר'],[/^שביעי של פסח/,'שביעי פסח'],[/^צום י״ז בתמוז/,'י״ז בתמוז'],[/^ראש חודש/,'ר״ח']];
 function shortName(it){if(it.e)return it.t;for(const[re,v]of SHORT)if(re.test(it.t))return v;return it.t.split(' · ')[0]}
 function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClientRect().bottom;const vh=window.visualViewport?visualViewport.height:innerHeight;return Math.max(64,Math.floor((vh-hb-40-96-(weeks-1)*4)/weeks))}
 const ROWC=54;
 function rMonth(){
   const m=monthOf(S.cursor);
-  if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y;setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1])}
+  if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y,x1=ymd(m.s)[1],x2=ymd(m.s+m.n-1)[1];setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1],x1===x2?GMs[x1-1]:GMs[x1-1]+' – '+GMs[x2-1])}
   else{const[y,mo]=ymd(m.s);setTitle(gmN(mo)+(y!==ymd(TODAY)[0]?' '+y:''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1])}
   const st=m.s-dow(m.s),weeks=Math.ceil((dow(m.s)+m.n)/7);
   if(S.open&&!(S.sel>=st&&S.sel<st+weeks*7))S.open=false;
