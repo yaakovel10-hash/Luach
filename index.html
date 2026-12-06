@@ -562,7 +562,7 @@ $('menu').onclick=openDrawer;
 dov.addEventListener('click',e=>{if(e.target===dov)closeDrawer()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();clearRange()}});
 $('syncnow').onclick=()=>{closeDrawer();syncAll(true)};
-$('gacc').onclick=()=>{if(!tok()){closeDrawer();syncAll(true)}else openSettings()};
+$('gacc').onclick=()=>{if(!hasGoogle()){closeDrawer();syncAll(true)}else openSettings()};
 $('gear').onclick=()=>{openSettings()};
 function openSettings(){
   closeDrawer();const em=LS.get('email','');
@@ -571,13 +571,13 @@ function openSettings(){
   '<label class="ck"><input type="checkbox" data-f="rc" '+(S.f.rc?'checked':'')+'><span>ראשי חודשים</span></label>'+
   '<label class="ck"><input type="checkbox" data-f="bday" '+(S.f.bday?'checked':'')+'><span>ימי הולדת</span></label>'+
   '<p class="note"><b>יומן גוגל:</b> '+esc(G.msg||'')+(em?'<br>חשבון: '+esc(em):'')+(G.at?'<br>סנכרון אחרון: '+esc(new Date(G.at).toLocaleString('he-IL')):'')+'</p>'+
-  (tok()?'<button class="sec" id="gout">התנתקות מגוגל</button>':'<button class="pr" id="gin">התחברות לגוגל</button>')+
+  (hasGoogle()?'<button class="sec" id="gout">התנתקות מגוגל</button>':'<button class="pr" id="gin">התחברות לגוגל</button>')+
   '<p class="note">החלקה ימינה ושמאלה על הלוח עוברת חודש. לחיצה על יום מציגה את האירועים שלו, ולחיצה נוספת סוגרת. לחיצה ארוכה וגרירה על כמה ימים מוסיפה אירוע לכולם.</p>'+
-  '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. ההתחברות לגוגל תקפה לשעה, ואחר כך לחיצה אחת מחדשת אותה.</p>'+
+  '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. אחרי התחברות אחת לגוגל החיבור נשאר קבוע.</p>'+
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
   sh.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;saveUI();render()});
   const gi=$('gin');if(gi)gi.onclick=()=>{closeSheet();syncAll(true)};
-  const go=$('gout');if(go)go.onclick=()=>{LS.set('tok',null);LS.set('was',0);cals=null;try{const a=fbAuth();a&&a.signOut()}catch(e){}closeSheet();setG('none','לא מחובר. האירועים נשמרים בטלפון.','')};
+  const go=$('gout');if(go)go.onclick=()=>{const sid=LS.get('gsid','');if(sid)fetch(FN+'/gcalLogout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid})}).catch(()=>{});LS.set('gsid','');LS.set('tok',null);LS.set('was',0);cals=null;try{const a=fbAuth();a&&a.signOut()}catch(e){}closeSheet();setG('none','לא מחובר. האירועים נשמרים בטלפון.','')};
 }
 $('search').onclick=()=>{
   openSheet('<h2>חיפוש'+X+'</h2><input class="srch" id="q" type="search" placeholder="שם של אירוע" autocomplete="off"><div id="qr"></div>');
@@ -867,7 +867,38 @@ function loadFB(){
   return fbP;
 }
 function fbAuth(){if(!window.firebase)return null;let a;try{a=firebase.app('luach')}catch(e){a=firebase.initializeApp(FIREBASE_CONFIG,'luach')}return a.auth()}
+const FN='https://us-central1-soldier-management-76628.cloudfunctions.net';
+const linked=()=>!!LS.get('gsid','');
+const hasGoogle=()=>!!tok()||linked();
+// fresh key from the server, silently (no login screen)
+let tokP=null;
+function getTok(){
+  const t=tok();if(t)return Promise.resolve(t);
+  const sid=LS.get('gsid','');if(!sid)return Promise.resolve(null);
+  if(tokP)return tokP;
+  tokP=(async()=>{
+    let r;try{r=await fetch(FN+'/gcalToken',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid})})}catch(e){throw Object.assign(new Error('net'),{code:'net'})}
+    if(r.status===404||r.status===401){if(!LS.get('gpend',0))LS.set('gsid','');return null}
+    if(!r.ok)throw Object.assign(new Error('server '+r.status),{code:'net'});
+    const j=await r.json();LS.set('gpend',0);LS.set('tok',{t:j.access_token,exp:j.expires_at});LS.set('was',1);if(j.email)LS.set('email',j.email);return j.access_token;
+  })().finally(()=>{tokP=null});
+  return tokP;
+}
+// is the server ready? (checked quietly in the background; decides which way "התחברות" goes)
+async function checkServer(){try{const r=await fetch(FN+'/gcalToken',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"sid":"x"}'});LS.set('gsrv',r.status===400?1:0)}catch(e){}}
+function linkGoogle(){
+  const a=new Uint8Array(32);crypto.getRandomValues(a);const sid=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+  LS.set('gsid',sid);LS.set('gpend',Date.now());LS.set('tok',null);
+  const hint=LS.get('email','');const url=FN+'/gcalStart?sid='+sid+(hint?'&hint='+encodeURIComponent(hint):'');
+  const w=window.open(url,'_blank');if(!w)location.href=url;
+  setG('busy','');waitLink();
+}
+let wlT=0;
+function waitLink(){clearTimeout(wlT);const t0=LS.get('gpend',0);if(!t0)return;
+  if(Date.now()-t0>5*60000){LS.set('gpend',0);LS.set('gsid','');setG('off','ההתחברות לגוגל לא הושלמה.','');return}
+  getTok().then(t=>{if(t){LS.set('gpend',0);syncAll()}else wlT=setTimeout(waitLink,2000)}).catch(()=>{wlT=setTimeout(waitLink,3000)})}
 async function login(){
+  if(LS.get('gsrv',0)){linkGoogle();return false}
   if(!(window.firebase&&window.firebase.auth)){try{await loadFB()}catch(e){}}
   const a=fbAuth();if(!a)throw Object.assign(new Error('nofb'),{code:'nofb'});
   const p=new firebase.auth.GoogleAuthProvider();SCOPES.forEach(s=>p.addScope(s));
@@ -879,7 +910,7 @@ async function login(){
 async function redirectBack(){if(!LS.get('redir',0))return;LS.set('redir',0);try{await loadFB()}catch(e){return}const a=fbAuth();if(!a)return;
   a.getRedirectResult().then(r=>{if(r&&keepTok(r.credential)){if(r.user&&r.user.email)LS.set('email',r.user.email);syncAll()}}).catch(e=>{const[st,m,b]=errMsg(e);setG(st,m,b)})}
 async function gf(path,opt={}){
-  const t=tok();if(!t)throw Object.assign(new Error('token'),{code:'token'});
+  const t=await getTok();if(!t)throw Object.assign(new Error('token'),{code:'token'});
   let r;try{r=await fetch(API+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}}))}catch(e){throw Object.assign(new Error('net'),{code:'net'})}
   if(r.status===204)return null;const j=await r.json().catch(()=>({}));
   if(!r.ok){if(r.status===401)LS.set('tok',null);const e=new Error((j.error&&j.error.message)||('http '+r.status));e.status=r.status;e.reason=j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason;if(r.status===401)e.code='token';throw e}
@@ -892,13 +923,13 @@ function renderStat(){
   if(G.st==='ok'&&G.at)t='מסונכרן · '+new Date(G.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
   if(pend)t+=' · '+pend+' ממתינים לשליחה';
   const st=$('stat');st.textContent=t;const em=LS.get('email','');if(em&&tok()){st.prepend(document.createElement('br'));st.prepend(em)}if(G.link){const a=document.createElement('a');a.href=G.link;a.target='_blank';a.rel='noopener';a.textContent=' להפעלה';st.appendChild(a)}
-  $('gdot').className='gdot '+cls;$('synct').textContent=tok()?'סנכרון עכשיו':'התחברות לגוגל וסנכרון';
+  $('gdot').className='gdot '+cls;$('synct').textContent=hasGoogle()?'סנכרון עכשיו':'התחברות לגוגל וסנכרון';
   $('bdg').hidden=!(G.st==='err'||pend>0);
 }
 function setG(st,msg,btn,link){G.st=st;G.msg=msg;G.btn=btn||'';G.link=link||'';renderStat()}
 function errMsg(e){
   const c=e&&e.code,m=String((e&&e.message)||'');
-  if(c==='token')return['off',LS.get('was',0)?'החיבור לגוגל פג (פג אחרי שעה). האירועים שמורים במכשיר.':'לא מחובר לגוגל. האירועים נשמרים במכשיר.','להתחבר לגוגל'];
+  if(c==='token')return['off',LS.get('was',0)?'צריך להתחבר שוב לגוגל. האירועים שמורים במכשיר.':'לא מחובר לגוגל. האירועים נשמרים במכשיר.','להתחבר לגוגל'];
   if(c==='net')return['off','אין חיבור לגוגל כרגע. מוצגים הנתונים השמורים.','לנסות שוב'];
   if(c==='nofb')return['off','רכיב ההתחברות לא נטען (אין אינטרנט?). האירועים נשמרים במכשיר.','לנסות שוב'];
   if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return['off','ההתחברות לגוגל בוטלה.','להתחבר לגוגל'];
@@ -947,7 +978,7 @@ function body(e){
   return b;
 }
 async function flush(){
-  if(!tok()||!navigator.onLine)return renderStat();
+  if(!hasGoogle()||!navigator.onLine)return renderStat();
   for(const e of local.filter(x=>x.pending==='create')){
     try{const r=await gf('/calendars/primary/events',{method:'POST',body:JSON.stringify(body(e))});e.gid=r.id;e.cal='primary';e.pending=null;e.err=''}
     catch(x){if(x.code==='net'){e.pending='unsure'}else if(x.code!=='token'&&!(x.status>=500)){e.pending=null;e.sync=false;e.err='לא נשמר בגוגל: '+String(x.message||'').slice(0,140)}
@@ -964,6 +995,7 @@ async function flush(){
 async function syncAll(manual){
   if(!navigator.onLine){setG('off','אין אינטרנט. מוצגים הנתונים השמורים במכשיר.');return}
   if(busy)return;
+  if(!tok()&&linked()){try{await getTok()}catch(e){const[st,m,b,l]=errMsg(e);setG(st,m,b,l);return}}
   if(!tok()){if(!manual){const[st,m,b]=errMsg({code:'token'});setG(st,m,b);return}
     try{if(!await login())return}catch(e){const[st,m,b,l]=errMsg(e);setG(st,m,b,l);return}}
   busy=true;setG('busy','');
@@ -972,15 +1004,17 @@ async function syncAll(manual){
   finally{busy=false;render()}
 }
 let lt=null;
-function ensureLater(a,b){if(!tok()||busy||!cals||!navigator.onLine||covered(a,b))return;clearTimeout(lt);lt=setTimeout(async()=>{if(busy)return;busy=true;try{await pull(a-60,b+120);saveData()}catch(e){const[st,m,bb,l]=errMsg(e);setG(st,m,bb,l)}finally{busy=false;render()}},500)}
+function ensureLater(a,b){if(!hasGoogle()||busy||!cals||!navigator.onLine||covered(a,b))return;clearTimeout(lt);lt=setTimeout(async()=>{if(busy)return;busy=true;try{await pull(a-60,b+120);saveData()}catch(e){const[st,m,bb,l]=errMsg(e);setG(st,m,bb,l)}finally{busy=false;render()}},500)}
 window.addEventListener('online',()=>syncAll());
 window.addEventListener('offline',()=>setG('off','אין אינטרנט. מוצגים הנתונים השמורים במכשיר.'));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tok()&&Date.now()-G.at>10*60000)syncAll()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(LS.get('gpend',0))return waitLink();if(hasGoogle()&&Date.now()-G.at>10*60000)syncAll()});
 
 /* ================= start ================= */
 render();
 redirectBack();
-if(navigator.onLine&&tok())syncAll();else{const[st,m,b]=navigator.onLine?errMsg({code:'token'}):['off','אין אינטרנט. מוצגים הנתונים השמורים במכשיר.'];setG(st,m,b)}
+if(LS.get('gpend',0))waitLink();
+setTimeout(checkServer,1500);
+if(navigator.onLine&&hasGoogle())syncAll();else{const[st,m,b]=navigator.onLine?errMsg({code:'token'}):['off','אין אינטרנט. מוצגים הנתונים השמורים במכשיר.'];setG(st,m,b)}
 setTimeout(()=>{const go=()=>loadFB().catch(()=>{});'requestIdleCallback' in window?requestIdleCallback(go,{timeout:4000}):go()},2500);
 if('serviceWorker' in navigator){
   // when a new version of the app arrives, switch to it right away (once)
