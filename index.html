@@ -92,7 +92,8 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .dp.swap .card:nth-of-type(1){animation-delay:.03s}.dp.swap .card:nth-of-type(2){animation-delay:.07s}.dp.swap .card:nth-of-type(3){animation-delay:.11s}.dp.swap .card:nth-of-type(n+4){animation-delay:.15s}
 @keyframes cin{from{opacity:0;transform:translateY(16px) scale(.985)}}
 .cell.f5 .dn b{color:var(--fri)}.cell.f6 .dn b,.cell.holi .dn b{color:var(--sat)}
-.cell.out .dn{opacity:.4}.cell.out .ch{opacity:.45}
+.cell.out{background:transparent;box-shadow:inset 0 0 0 1px light-dark(#e3e4e8,#222)}
+.cell.out .dn{opacity:.28}.cell.out .ch,.cell.out .more{opacity:.3;filter:grayscale(.7)}
 .cell.tdy .dn b{background:var(--ink);color:var(--bg)}
 .cell.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--selb)}
 .cell.insel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--acc)}
