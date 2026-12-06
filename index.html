@@ -83,7 +83,10 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .cell.tdy .dn b{background:var(--ink);color:var(--bg)}
 .cell.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--selb)}
 .cell.insel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--acc)}
-.ch{margin-top:2px;font-size:12.5px;line-height:1.45;border-radius:4px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:clip;background:var(--chip);color:#fff}
+.ch{margin-top:2px;font-size:12px;line-height:1.25;border-radius:4px;padding:1px 3px;overflow:hidden;background:var(--chip);color:#fff;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:normal;word-break:keep-all;text-align:center;letter-spacing:-.2px}
+.ch.uev{overflow-wrap:anywhere;word-break:normal}
+.grid.compact .ch{-webkit-line-clamp:1}
+.wrow .ch,.hr .ch{display:block;text-align:start}
 .ch.hol{background:var(--holc)}.ch.bday{background:var(--bdc)}
 .ch.minor{background:none;color:var(--sat);padding:0 1px}
 .ch.fast,.ch.rc{background:none;color:var(--mute);padding:0 1px}
@@ -157,6 +160,14 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .note{font-size:14px;color:var(--mute);line-height:1.55;margin:10px 0}
 .srch{width:100%;height:50px;border:0;border-radius:25px;padding:0 18px;background:var(--tile);font-size:17px;margin-bottom:12px}
 </style>
+<style>
+.spanb{position:fixed;z-index:7;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-14px) scale(.96);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:22px;padding:10px 20px;text-align:center;box-shadow:0 8px 24px #0006;transition:opacity .25s var(--ease),transform .35s var(--ease);max-width:92vw}
+.spanb.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.spanb b{display:block;font-size:20px;font-weight:700;white-space:nowrap}
+.spanb small{display:block;font-size:13px;opacity:.7;white-space:nowrap}
+.dur{font-size:14px;color:var(--acc);margin:-4px 0 10px;min-height:20px}
+</style>
+<div class="spanb" id="spanb" aria-live="polite"><b></b><small></small></div>
 <button class="pill" id="pill"><span id="pillt">הוסף</span><svg class="i" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
 
 <style>
@@ -384,6 +395,8 @@ function render(){
 }
 function monthsOnly(a,b){if(S.mode==='heb'){const x=ymd(a)[1],y=ymd(b)[1];return x===y?GM[x-1]:GM[x-1]+'–'+GM[y-1]}const h1=hebFromRD(a),h2=hebFromRD(b);return h1.m===h2.m?hmName(h1.m,h1.y):hmName(h1.m,h1.y)+'–'+hmName(h2.m,h2.y)}
 function setTitle(main1,sub1){$('ttl').textContent=main1;$('sub').textContent=sub1||''}
+const SHORT=[[/^ערב ראש השנה/,'ערב ר״ה'],[/^ערב יום כיפור/,'ערב יוה״כ'],[/^חול המועד/,'חוה״מ'],[/^הושענא רבה/,'הושע״ר'],[/^שמיני עצרת/,'שמח״ת'],[/^חנוכה/,'חנוכה'],[/^צום עשרה בטבת/,'י׳ בטבת'],[/^תענית אסתר/,'ת׳ אסתר'],[/^שביעי של פסח/,'שביעי פסח'],[/^צום י״ז בתמוז/,'י״ז בתמוז'],[/^ראש חודש/,'ר״ח']];
+function shortName(it){if(it.e)return it.t;for(const[re,v]of SHORT)if(re.test(it.t))return v;return it.t.split(' · ')[0]}
 function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClientRect().bottom;const vh=window.visualViewport?visualViewport.height:innerHeight;return Math.max(64,Math.floor((vh-hb-40-96-(weeks-1)*4)/weeks))}
 const ROWC=54;
 function rMonth(){
@@ -392,12 +405,12 @@ function rMonth(){
   else{const[y,mo]=ymd(m.s);setTitle(GM[mo-1]+(y!==ymd(TODAY)[0]?' '+y:''),monthsOnly(m.s,m.s+m.n-1))}
   const st=m.s-dow(m.s),weeks=Math.ceil((dow(m.s)+m.n)/7);
   if(S.open&&!(S.sel>=st&&S.sel<st+weeks*7))S.open=false;
-  const full=fullRowH(weeks),mx=Math.max(1,Math.floor((full-44)/20));
+  const full=fullRowH(weeks),mx=Math.max(1,Math.floor((full-40)/30));
   let h='<div class="wk">'+WD2.map((w,i)=>'<span class="f'+i+'">'+w+'</span>').join('')+'</div><div class="grid noanim'+(S.open?' compact':'')+'" id="grid" style="--rh:'+(S.open?ROWC:full)+'px">';
   for(let i=0;i<weeks*7;i++){const rd=st+i;const its=itemsFor(rd);const out=rd<m.s||rd>=m.s+m.n;
     const list=its.length>mx?its.slice(0,mx-1):its;
     h+='<div class="cell f'+dow(rd)+(out?' out':'')+(rd===TODAY?' tdy':'')+(S.open&&rd===S.sel?' sel':'')+(its.some(x=>x.k==='hol')?' holi':'')+'" data-rd="'+rd+'"><div class="dn"><b>'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div>'+
-    list.map(it=>'<div class="'+chipCls(it)+'">'+esc(it.k==='rc'?'ר״ח':it.t.split(' · ')[0])+'</div>').join('')+(its.length>mx?'<div class="more">+'+(its.length-list.length)+'</div>':'')+'</div>'}
+    list.map(it=>'<div class="'+chipCls(it)+(it.e?' uev':'')+'">'+esc(shortName(it))+'</div>').join('')+(its.length>mx?'<div class="more">+'+(its.length-list.length)+'</div>':'')+'</div>'}
   h+='</div><section class="dp'+(S.open?'':' hide')+'" id="dp"'+(S.open?'':' style="display:none"')+'>'+(S.open?dayPane(S.sel):'')+'</section>';
   main.innerHTML=h;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const g=$('grid');g&&g.classList.remove('noanim')}));
@@ -597,13 +610,44 @@ main.addEventListener('touchend',gEnd);main.addEventListener('touchcancel',gEnd)
 /* ================= tap, long press and drag ================= */
 let lp=null,noClick=false;
 const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('#main [data-rd]'):null};
-function paint(){const a=Math.min(lp.a,lp.b),b=Math.max(lp.a,lp.b);main.querySelectorAll('[data-rd]').forEach(c=>c.classList.toggle('insel',+c.dataset.rd>=a&&+c.dataset.rd<=b))}
+/* ----- how long a range is: "62 ימים (חודשיים ויומיים)" ----- */
+function gAddM(rd,k){let[y,m,d]=ymd(rd);m+=k;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;const last=rdFromYMD(m===12?y+1:y,m===12?1:m+1,1)-rdFromYMD(y,m,1);return rdFromYMD(y,m,Math.min(d,last))}
+function hAddM(rd,k){const h=hebFromRD(rd);let y=h.y,list=monthsOfHebYear(y),i=list.indexOf(h.m)+k;
+  while(i>=list.length){i-=list.length;y++;list=monthsOfHebYear(y)}while(i<0){y--;list=monthsOfHebYear(y);i+=list.length}
+  const m=list[i];return rdFromHeb(y,m,Math.min(h.d,mLen(m,y)))}
+function hAddY(rd,k){const h=hebFromRD(rd),y=h.y+k;let m=h.m;if(m===13&&!hLeap(y))m=12;else if(m===12&&!hLeap(h.y)&&hLeap(y))m=13;return rdFromHeb(y,m,Math.min(h.d,mLen(m,y)))}
+const heN=(n,one,two,many)=>n===1?one:n===2?two:n+' '+many;
+function spanLen(a,b){
+  const n=b-a+1,end=b+1;let txt=heN(n,'יום אחד','יומיים','ימים');
+  const addY=S.mode==='heb'?hAddY:(r,k)=>gAddM(r,12*k),addM=S.mode==='heb'?hAddM:gAddM;
+  let Y=0;while(addY(a,Y+1)<=end)Y++;const ay=addY(a,Y);let M=0;while(addM(ay,M+1)<=end)M++;const D=end-addM(ay,M);
+  if(Y||M){const parts=[];if(Y)parts.push(heN(Y,'שנה','שנתיים','שנים'));if(M)parts.push(heN(M,'חודש','חודשיים','חודשים'));if(D)parts.push(heN(D,'יום','יומיים','ימים'));
+    const last=parts.pop();const joined=parts.length?parts.join(', ')+' ו'+(/^\d/.test(last)?'־':'')+last:last;txt+=' ('+joined+')'}
+  return txt;
+}
+const shortD=rd=>S.mode==='heb'?gem(hebFromRD(rd).d)+' '+hmName(hebFromRD(rd).m,hebFromRD(rd).y):ymd(rd)[2]+' ב'+GM[ymd(rd)[1]-1];
+function showSpan(a,b){const el=$('spanb');el.querySelector('b').textContent=spanLen(a,b);el.querySelector('small').textContent=a===b?shortD(a):shortD(a)+' – '+shortD(b);el.classList.add('on')}
+const hideSpan=()=>$('spanb').classList.remove('on');
+function paint(){const a=Math.min(lp.a,lp.b),b=Math.max(lp.a,lp.b);main.querySelectorAll('[data-rd]').forEach(c=>c.classList.toggle('insel',+c.dataset.rd>=a&&+c.dataset.rd<=b));showSpan(a,b)}
 function startLP(x,y,t){if(S.view==='day')return;const c=t.closest&&t.closest('[data-rd]');if(!c)return;lp={x,y,a:+c.dataset.rd,b:+c.dataset.rd,on:false};lp.tm=setTimeout(()=>{if(!lp)return;lp.on=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}paint()},380)}
-function moveLP(x,y,ev){if(!lp)return false;if(!lp.on){if(Math.hypot(x-lp.x,y-lp.y)>10){clearTimeout(lp.tm);lp=null}return false}ev.preventDefault();const c=cellAt(x,y);if(c&&+c.dataset.rd!==lp.b){lp.b=+c.dataset.rd;paint()}return true}
-function endLP(ev){if(!lp)return;clearTimeout(lp.tm);const s=lp;lp=null;if(s.on){ev.preventDefault();noClick=true;setTimeout(()=>noClick=false,400);main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'));openAdd(Math.min(s.a,s.b),Math.max(s.a,s.b))}}
-main.addEventListener('touchstart',e=>{if(e.touches.length===1)startLP(e.touches[0].clientX,e.touches[0].clientY,e.target);else{lp&&clearTimeout(lp.tm);lp=null}},{passive:true});
-main.addEventListener('touchmove',e=>moveLP(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
-main.addEventListener('touchend',endLP);main.addEventListener('touchcancel',()=>{if(lp){clearTimeout(lp.tm);lp=null;main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'))}});
+function moveLP(x,y,ev){if(!lp)return false;if(!lp.on){if(Math.hypot(x-lp.x,y-lp.y)>10){clearTimeout(lp.tm);lp=null}return false}ev.preventDefault();const c=cellAt(x,y);if(c&&+c.dataset.rd!==lp.b){lp.b=+c.dataset.rd;paint()}
+  if(S.view==='month'){const g=$('grid');if(g){const r=g.getBoundingClientRect();const edge=y>r.bottom+6?1:y<r.top-6?-1:0;
+    if(edge!==lp.edge){clearTimeout(lp.et);lp.edge=edge;if(edge)armEdge()}}}
+  return true}
+function armEdge(){lp.et=setTimeout(()=>{if(!lp||!lp.on||!lp.edge)return;const e=lp.edge;S.open=false;step(e);
+  const cells=main.querySelectorAll('.grid .cell');const m=monthOf(S.cursor);lp.b=e>0?Math.max(lp.b,m.s+m.n-1):Math.min(lp.b,m.s);paint();
+  if(cells.length)armEdge()},700)}
+function endLP(ev){if(!lp)return;clearTimeout(lp.tm);clearTimeout(lp.et);hideSpan();const s=lp;lp=null;if(s.on){ev.preventDefault();noClick=true;setTimeout(()=>noClick=false,400);main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'));openAdd(Math.min(s.a,s.b),Math.max(s.a,s.b))}}
+main.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){lp&&clearTimeout(lp.tm);lp=null;return}
+  startLP(e.touches[0].clientX,e.touches[0].clientY,e.target);if(!lp)return;
+  const tg=e.target,mv=ev=>moveLP(ev.touches[0].clientX,ev.touches[0].clientY,ev),
+    done=ev=>{tg.removeEventListener('touchmove',mv);tg.removeEventListener('touchend',en);tg.removeEventListener('touchcancel',cn)},
+    en=ev=>{done();endLP(ev)},cn=ev=>{done();lpCancel()};
+  tg.addEventListener('touchmove',mv,{passive:false});tg.addEventListener('touchend',en);tg.addEventListener('touchcancel',cn);
+},{passive:true});
+/* (touch moves for long-press are bound per touch below) */
+function lpCancel(){if(lp){clearTimeout(lp.tm);clearTimeout(lp.et);hideSpan();lp=null;main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'))}}
 main.addEventListener('mousedown',e=>{if(e.button===0)startLP(e.clientX,e.clientY,e.target)});
 window.addEventListener('mousemove',e=>{if(lp&&lp.on)moveLP(e.clientX,e.clientY,e);else if(lp)moveLP(e.clientX,e.clientY,e)});
 window.addEventListener('mouseup',endLP);
@@ -636,14 +680,14 @@ function openAdd(a,b,hour){
   '<label class="f"><span>כותרת</span><input name="title" required autocomplete="off" placeholder="למשל: שמירה, יציאה הביתה"></label>'+
   '<label class="f"><span>סוג</span><select name="type"><option value="ev">אירוע</option><option value="bday">יום הולדת</option></select></label>'+
   '<div class="two"><label class="f"><span>מתאריך</span><input type="date" name="s" value="'+iso(a)+'"><div class="hn" data-hn="s"></div></label>'+
-  '<label class="f"><span>עד תאריך</span><input type="date" name="e" value="'+iso(b)+'"><div class="hn" data-hn="e"></div></label></div>'+
+  '<label class="f"><span>עד תאריך</span><input type="date" name="e" value="'+iso(b)+'"><div class="hn" data-hn="e"></div></label></div><div class="dur" id="dur"></div>'+
   '<label class="ck"><input type="checkbox" name="allDay" '+(hour==null?'checked':'')+'><span>כל היום</span></label>'+
   '<div class="two" id="times" '+(hour==null?'hidden':'')+'><label class="f"><span>שעת התחלה</span><input type="time" name="t1" value="'+t1+'"></label><label class="f"><span>שעת סיום</span><input type="time" name="t2" value="'+t2+'"></label></div>'+
   '<label class="f"><span>חזרה</span><select name="recur"><option value="">ללא</option><option value="yearly">כל שנה (תאריך לועזי)</option><option value="hyearly">כל שנה (תאריך עברי)</option></select></label>'+
   '<label class="f"><span>הערות</span><textarea name="notes"></textarea></label>'+
   '<label class="ck"><input type="checkbox" name="sync" '+(canG?'checked':'disabled')+'><span>לשמור גם ביומן גוגל<small id="synote">'+(canG?(tok()?'אם אין אינטרנט, יישלח אוטומטית כשיחזור החיבור':'יישלח לגוגל בפעם הבאה שתתחבר')+'':'')+'</small></span></label>'+
   '<div class="err" id="aerr" role="alert"></div><button class="pr" type="submit">שמירה</button></form>');
-  const f=$('af');const hn=()=>{for(const k of['s','e']){const v=f.elements[k].value;sh.querySelector('[data-hn='+k+']').textContent=v?(S.mode==='heb'?gregStr(rdIso(v)):hebStr(rdIso(v))):''}};
+  const f=$('af');const hn=()=>{for(const k of['s','e']){const v=f.elements[k].value;sh.querySelector('[data-hn='+k+']').textContent=v?(S.mode==='heb'?gregStr(rdIso(v)):hebStr(rdIso(v))):''}const sv=f.elements.s.value,ev=f.elements.e.value;$('dur').textContent=sv&&ev&&ev>sv?'משך: '+spanLen(rdIso(sv),rdIso(ev)):''};
   hn();f.elements.s.oninput=()=>{if(f.elements.e.value<f.elements.s.value)f.elements.e.value=f.elements.s.value;hn()};f.elements.e.oninput=hn;
   if(S.mode==='heb')sh.querySelectorAll('.hn').forEach(x=>x.style.color='var(--mute)');
   f.elements.allDay.onchange=()=>{$('times').hidden=f.elements.allDay.checked};
