@@ -24,6 +24,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121316);--ink:light-dark(#17181c,#ececf0);--mute:light-dark(#646874,#9ea2ac);--line:light-dark(#e4e6eb,#2a2d34);--soft:light-dark(#f4f5f8,#1b1d22);--acc:light-dark(#2347d4,#7f99ff);--band:light-dark(#2347d4,#1a2b6e);--evbg:light-dark(#e7ecff,#1c2550);--hol:light-dark(#c3214d,#ff7a9c);--holbg:light-dark(#fde7ee,#3b1622);--bd:light-dark(#9a5b00,#f2b64c);--bdbg:light-dark(#fff1d6,#382910);--shab:light-dark(#f8f9fb,#16181c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -35,48 +36,28 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </head>
 <body>
 <style>
-.top{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(3vw,12px,env(safe-area-inset-right)) 10px;box-shadow:0 2px 10px #0003}
-.row1{display:flex;align-items:center;gap:8px;max-width:980px;margin:auto}
-.ttl{flex:1;line-height:1.15}
-.ttl b{display:block;font-size:clamp(22px,5.5vw,30px);font-weight:700}
-.ttl span{font-size:14px;opacity:.85}
-.ib{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:0;background:#ffffff1f;color:#fff}
-.ib:active{background:#ffffff40}
-.tdy{height:44px;padding:0 12px;border-radius:12px;border:0;background:#fff;color:#1b2f8f;font-weight:500}
-.row2{display:flex;gap:8px;max-width:980px;margin:10px auto 0;flex-wrap:wrap}
-.seg{display:flex;background:#ffffff26;border-radius:12px;padding:3px;flex:1 1 auto}
-.seg button{flex:1;border:0;background:none;color:#fff;height:38px;border-radius:9px;font-size:15px;white-space:nowrap;padding:0 8px}
-.seg button[aria-pressed=true]{background:#fff;color:#1b2f8f;font-weight:500}
-.seg.cal{flex:0 1 190px}
-.stat{max-width:980px;margin:8px auto 0;font-size:13px;display:flex;align-items:center;gap:6px;opacity:.92;min-height:20px;flex-wrap:wrap}
-.stat .dot{width:8px;height:8px;border-radius:50%;background:#9fb0ff;flex:none}
-.stat .dot.ok{background:#62e3a2}.stat .dot.off{background:#ffc25c}.stat .dot.err{background:#ff8fa8}
-.stat button{border:0;background:#fff;color:#1b2f8f;border-radius:8px;padding:3px 10px;font-size:13px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top)) max(2vw,8px) 6px}
+.row1{display:flex;align-items:center;gap:6px;max-width:980px;margin:auto}
+.ib{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;border:0;background:none;color:var(--ink);flex:none}
+.ib:active{background:var(--soft)}
+.ib svg.i{width:26px;height:26px}
+.bdg{position:absolute;top:9px;left:8px;width:10px;height:10px;border-radius:50%;background:var(--hol);border:2px solid var(--bg)}
+.ttl{flex:1;border:0;background:none;text-align:start;line-height:1.15;padding:2px 4px}
+.ttl b{display:block;font-size:clamp(22px,6vw,28px);font-weight:700}
+.ttl span{font-size:13px;color:var(--mute)}
 </style>
 <header class="top">
   <div class="row1">
-    <button class="ib" id="prev" aria-label="הקודם"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <div class="ttl"><b class="hd" id="ttl">&nbsp;</b><span id="sub">&nbsp;</span></div>
-    <button class="tdy" id="today">היום</button>
-    <button class="ib" id="next" aria-label="הבא"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <button class="ib" id="opts" aria-label="הגדרות וסנכרון"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="ib" id="menu" aria-label="תפריט" aria-controls="dr" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="bdg" id="bdg" hidden></span></button>
+    <button class="ttl" id="ttlb" aria-label="חזרה להיום"><b class="hd" id="ttl">&nbsp;</b><span id="sub">&nbsp;</span></button>
   </div>
-  <div class="row2">
-    <div class="seg" id="views" role="group" aria-label="תצוגה">
-      <button data-v="day">יום</button><button data-v="week">שבוע</button><button data-v="month">חודש</button><button data-v="year">שנה</button>
-    </div>
-    <div class="seg cal" id="modes" role="group" aria-label="סוג תאריך">
-      <button data-m="heb">עברי</button><button data-m="greg">לועזי</button>
-    </div>
-  </div>
-  <div class="stat" id="stat"><span class="dot"></span><span>טוען…</span></div>
 </header>
 
 <style>
-main{max-width:980px;margin:auto;padding:8px max(2vw,6px) 110px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{touch-action:pan-y pinch-zoom;max-width:980px;margin:auto;padding:4px max(1vw,4px) calc(8px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px;color:var(--mute);padding:4px 0}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-right:1px solid var(--line)}
-.cell{border-left:1px solid var(--line);border-bottom:1px solid var(--line);min-height:clamp(70px,13vw,108px);padding:3px 3px 4px;position:relative;touch-action:manipulation;overflow:hidden}
+.cell{border-left:1px solid var(--line);border-bottom:1px solid var(--line);min-height:64px;padding:3px 3px 4px;position:relative;touch-action:manipulation;overflow:hidden}
 .cell.shab{background:var(--shab)}
 .cell.out .dn{opacity:.38}.cell.out .ch{opacity:.5}
 .dn{display:flex;justify-content:space-between;align-items:baseline;gap:2px;line-height:1.1}
@@ -159,7 +140,43 @@ main{max-width:980px;margin:auto;padding:8px max(2vw,6px) 110px;user-select:none
 .kv{margin:0 0 12px;line-height:1.6}.kv b{font-weight:500}.kv div{color:var(--mute);font-size:15px}
 .note{font-size:14px;color:var(--mute);line-height:1.5;margin:10px 0}
 </style>
-<button class="fab" id="fab" aria-label="הוספת אירוע"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<style>
+.dov{position:fixed;inset:0;z-index:15;background:#0006;opacity:0;pointer-events:none;transition:opacity .2s}
+.dov.on{opacity:1;pointer-events:auto}
+.dr{position:absolute;top:0;bottom:0;right:0;width:min(88vw,380px);background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));transform:translateX(100%);transition:transform .22s ease;box-shadow:-6px 0 24px #0003}
+.dov.on .dr{transform:none}
+.dr h2{margin:0 0 10px;font-size:22px;display:flex;justify-content:space-between;align-items:center}
+.dr h3{margin:20px 0 8px;font-size:14px;color:var(--mute);font-weight:500}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;height:42px;border-radius:9px;font-size:16px;white-space:nowrap;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:500}
+.nav2{display:flex;gap:8px}.nav2 button{flex:1}
+.stat{font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.45}
+.stat .dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.stat .dot.ok{background:#1f9d5a}.stat .dot.off{background:#d68a00}.stat .dot.err{background:var(--hol)}
+.stat button,.stat a{border:1px solid var(--acc);background:none;color:var(--acc);border-radius:9px;padding:6px 12px;font-size:14px;text-decoration:none}
+</style>
+<div class="dov" id="dov"><nav class="dr" id="dr" aria-label="תפריט">
+  <h2>תפריט<button class="x" data-dclose aria-label="סגירה"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+  <button class="pr" id="addev" style="margin-top:0">הוספת אירוע</button>
+  <h3>תצוגה</h3>
+  <div class="seg" id="views" role="group" aria-label="תצוגה"><button data-v="day">יום</button><button data-v="week">שבוע</button><button data-v="month">חודש</button><button data-v="year">שנה</button></div>
+  <h3>סוג תאריך</h3>
+  <div class="seg" id="modes" role="group" aria-label="סוג תאריך"><button data-m="heb">עברי</button><button data-m="greg">לועזי</button></div>
+  <h3>מעבר</h3>
+  <div class="nav2"><button class="sec" id="prev" style="margin:0">הקודם</button><button class="sec" id="today" style="margin:0">היום</button><button class="sec" id="next" style="margin:0">הבא</button></div>
+  <h3>סנכרון עם גוגל</h3>
+  <div class="stat" id="stat"></div>
+  <div id="gacct"></div>
+  <h3>מה להציג</h3>
+  <label class="ck"><input type="checkbox" data-f="minor"><span>מועדים, צומות וימי זיכרון<small>החגים המרכזיים מוצגים תמיד</small></span></label>
+  <label class="ck"><input type="checkbox" data-f="rc"><span>ראשי חודשים</span></label>
+  <label class="ck"><input type="checkbox" data-f="bday"><span>ימי הולדת</span></label>
+  <h3>טיפים</h3>
+  <p class="note" style="margin-top:0">החלקה ימינה ושמאלה על הלוח עוברת לחודש הבא או הקודם. לחיצה על הכותרת חוזרת להיום. לחיצה ארוכה וגרירה על כמה ימים מוסיפה אירוע לכל הימים האלה.</p>
+  <p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. ההתחברות לגוגל תקפה לשעה, ואחר כך לחיצה אחת מחדשת אותה.</p>
+  <p class="note"><b>להתקנה כאפליקציה:</b> באייפון, בספארי: שיתוף ← הוספה למסך הבית. באנדרואיד, בכרום: תפריט ← הוספה למסך הבית.</p>
+</nav></div>
 <div class="ov" id="ov"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -293,12 +310,26 @@ function render(){
 }
 function rMonth(){
   const m=monthOf(S.cursor);$('ttl').textContent=m.t;$('sub').textContent=spanText(m.s,m.s+m.n-1);
-  const st=m.s-dow(m.s),weeks=Math.ceil((dow(m.s)+m.n)/7);let h='<div class="wk">'+WD.map(w=>'<span>'+w+'</span>').join('')+'</div><div class="grid">';
+  const st=m.s-dow(m.s),weeks=Math.ceil((dow(m.s)+m.n)/7);
+  const hb=document.querySelector('.top').getBoundingClientRect().bottom;const rowH=Math.max(64,Math.floor(((window.visualViewport?visualViewport.height:innerHeight)-hb-44)/weeks));const mx=Math.max(1,Math.floor((rowH-30)/20));let h='<div class="wk">'+WD.map(w=>'<span>'+w+'</span>').join('')+'</div><div class="grid">';
   for(let i=0;i<weeks*7;i++){const rd=st+i;const its=itemsFor(rd);const out=rd<m.s||rd>=m.s+m.n;
     h+='<div class="cell'+(out?' out':'')+(rd===TODAY?' tdy':'')+(rd===S.sel?' sel':'')+(dow(rd)===6||its.some(x=>x.k==='hol')?' shab':'')+'" data-rd="'+rd+'"><div class="dn"><b class="hd">'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div>'+
-    its.slice(0,2).map(it=>'<div class="'+chipCls(it)+'">'+esc(it.t)+'</div>').join('')+(its.length>2?'<div class="more">+'+(its.length-2)+'</div>':'')+'</div>'}
-  h+='</div><p class="hint">לחיצה על יום מציגה אותו למטה · לחיצה ארוכה וגרירה מסמנת כמה ימים</p>'+agenda(S.sel);
-  main.innerHTML=h;
+    (its.length>mx?its.slice(0,mx-1):its).map(it=>'<div class="'+chipCls(it)+'">'+esc(it.t)+'</div>').join('')+(its.length>mx?'<div class="more">+'+(its.length-mx+1)+'</div>':'')+'</div>'}
+  h+='</div>';
+  main.innerHTML=h;main.querySelector('.grid').style.gridAutoRows=rowH+'px';
+}
+function fitMonth(weeks){
+  const g=main.querySelector('.grid'),w=main.querySelector('.wk');if(!g)return;
+  const top=g.getBoundingClientRect().top+window.scrollY;
+  const avail=(window.visualViewport?visualViewport.height:innerHeight)-top-10;
+  g.style.gridAutoRows=Math.max(64,Math.floor(avail/weeks))+'px';
+}
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.view==='month')render()},150)});
+function openDay(rd){
+  S.sel=rd;main.querySelectorAll('.cell.sel').forEach(c=>c.classList.remove('sel'));const c=main.querySelector('.cell[data-rd="'+rd+'"]');c&&c.classList.add('sel');
+  openSheet(agenda(rd).replace('<section class="ag">','<section class="ag" style="margin:0;border:0;padding:0"><div style="display:flex;justify-content:flex-end;margin-bottom:-8px">'+X+'</div>'));
+  sh.querySelectorAll('[data-eid]').forEach(b=>b.onclick=()=>openDetail(b.dataset.eid));
+  const a=sh.querySelector('[data-act=addsel]');a.className='pr';a.onclick=()=>openAdd(rd,rd);
 }
 function itemRow(it){
   const tm=it.e?(it.e.allDay?(it.e.start!==it.e.end&&it.e.end&&!it.e.recur||0?'כמה ימים':'כל היום'):esc(it.e.t1)+(it.e.t2?'<br>'+esc(it.e.t2):'')):'';
@@ -320,7 +351,7 @@ function rWeek(){
   let h='';for(let i=0;i<7;i++){const rd=s+i;const its=itemsFor(rd);
     h+='<div class="wrow'+(rd===TODAY?' tdy':'')+(i===6?' shab':'')+'" data-rd="'+rd+'"><div class="wd"><i>'+WDL[i]+'</i><b class="hd">'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div><div class="ws">'+
     its.map(it=>'<button class="'+chipCls(it)+'" '+(it.e?'data-eid="'+esc(it.e.id)+'"':'tabindex="-1"')+'>'+(it.tm?esc(it.tm)+' · ':'')+esc(it.t)+'</button>').join('')+'</div></div>'}
-  main.innerHTML=h+'<p class="hint">לחיצה על יום פותחת אותו · לחיצה ארוכה וגרירה מסמנת כמה ימים</p>';
+  main.innerHTML=h;
 }
 function rDay(){
   const rd=S.cursor;S.sel=rd;
@@ -329,7 +360,7 @@ function rDay(){
   const its=itemsFor(rd);const allday=its.filter(i=>!i.tm);let h='<div class="ws" style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px">'+allday.map(it=>'<button class="'+chipCls(it)+'" style="font-size:15px;padding:6px 10px;border:0;text-align:start" '+(it.e?'data-eid="'+esc(it.e.id)+'"':'tabindex="-1"')+'>'+esc(it.t)+'</button>').join('')+'</div>';
   for(let hr=0;hr<24;hr++){const hh=String(hr).padStart(2,'0');const at=its.filter(i=>i.tm&&i.tm.slice(0,2)===hh);
     h+='<div class="hr" data-hour="'+hr+'"><span class="h">'+hh+':00</span><div class="hs">'+at.map(it=>'<button class="'+chipCls(it)+'" data-eid="'+esc(it.e.id)+'">'+esc(it.tm)+(it.e.t2?'–'+esc(it.e.t2):'')+' · '+esc(it.t)+'</button>').join('')+'</div></div>'}
-  main.innerHTML=h+'<p class="hint">לחיצה על שעה פנויה מוסיפה אירוע בשעה הזו</p>';
+  main.innerHTML=h;
 }
 function rYear(){
   let months,title;
@@ -355,11 +386,32 @@ function step(dir){
   if(S.view!=='month')S.sel=S.cursor;
   render();
 }
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('today').onclick=()=>{S.cursor=S.sel=TODAY;render()};
-$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;S.cursor=S.sel;saveUI();render()};
-$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;saveUI();render()};
-$('fab').onclick=()=>openAdd(S.sel,S.sel);
+$('prev').onclick=()=>{closeDrawer();step(-1)};$('next').onclick=()=>{closeDrawer();step(1)};
+$('today').onclick=()=>{S.cursor=S.sel=TODAY;closeDrawer();render()};
+$('ttlb').onclick=()=>{S.cursor=S.sel=TODAY;render()};
+$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;S.cursor=S.view==='month'?S.cursor:S.sel;saveUI();closeDrawer();render()};
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;saveUI();closeDrawer();render()};
+const dov=$('dov');
+function openDrawer(){
+  document.querySelectorAll('#dr [data-f]').forEach(c=>c.checked=!!S.f[c.dataset.f]);
+  const em=LS.get('email','');$('gacct').innerHTML=(em?'<p class="note">חשבון: '+esc(em)+(G.at?'<br>סנכרון אחרון: '+esc(new Date(G.at).toLocaleString('he-IL')):'')+'</p>':'')+
+    '<button class="sec" id="syncnow">'+(tok()?'לסנכרן עכשיו':'להתחבר לגוגל ולסנכרן')+'</button>'+(tok()?'<button class="sec" id="gout">להתנתק מגוגל</button>':'');
+  $('syncnow').onclick=()=>{closeDrawer();syncAll(true)};
+  const go=$('gout');if(go)go.onclick=()=>{LS.set('tok',null);LS.set('was',0);cals=null;try{const a=fbAuth();a&&a.signOut()}catch(e){}setG('none','לא מחובר לגוגל. האירועים נשמרים במכשיר.','להתחבר לגוגל');openDrawer()};
+  const pv={day:'יום',week:'שבוע',month:'חודש',year:'שנה'}[S.view];$('prev').textContent=pv+' קודם';$('next').textContent=pv+' הבא';
+  dov.classList.add('on');$('menu').setAttribute('aria-expanded','true');
+}
+function closeDrawer(){dov.classList.remove('on');$('menu').setAttribute('aria-expanded','false')}
+$('menu').onclick=openDrawer;
+dov.addEventListener('click',e=>{if(e.target===dov||e.target.closest('[data-dclose]'))closeDrawer()});
+document.querySelectorAll('#dr [data-f]').forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;saveUI();render()});
+$('addev').onclick=()=>{closeDrawer();openAdd(S.sel,S.sel)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+/* swipe to change month / week / day / year */
+let sw=null;
+main.addEventListener('touchstart',e=>{if(e.touches.length===1)sw={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};else sw=null},{passive:true});
+main.addEventListener('touchend',e=>{if(!sw||(lp&&lp.on)||noClick){sw=null;return}const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(dy)&&dt<700){noClick=true;setTimeout(()=>noClick=false,350);step(dx>0?1:-1)}});
 
 /* ================= tap, long press and drag ================= */
 let lp=null,noClick=false;
@@ -383,7 +435,7 @@ main.addEventListener('click',e=>{
   const mo=t.closest('[data-month]');if(mo){S.cursor=S.sel=+mo.dataset.month;S.view='month';saveUI();return render()}
   const hr=t.closest('[data-hour]');if(hr&&S.view==='day')return openAdd(S.cursor,S.cursor,+hr.dataset.hour);
   const c=t.closest('[data-rd]');if(!c)return;const rd=+c.dataset.rd;
-  if(S.view==='month'){S.sel=rd;const m=monthOf(S.cursor);if(rd<m.s||rd>=m.s+m.n)S.cursor=rd;render();const ag=main.querySelector('.ag');ag&&ag.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  if(S.view==='month')openDay(rd);
   else if(S.view==='week'){S.cursor=S.sel=rd;S.view='day';saveUI();render()}
   else if(S.view==='year'){S.cursor=S.sel=rd;S.view='month';saveUI();render()}
 });
@@ -442,18 +494,7 @@ function openDetail(id){
     else{local=local.filter(x=>x.id!==e.id);if(e.gid)local.push({id:'t'+e.id,tomb:true,gid:e.gid,cal:e.cal||'primary',pending:'delete'})}
     saveData();closeSheet();render();flush()};
 }
-function openOpts(){
-  openSheet('<h2>הגדרות'+X+'</h2>'+
-  '<label class="ck"><input type="checkbox" data-f="minor" '+(S.f.minor?'checked':'')+'><span>מועדים, צומות וימי זיכרון<small>החגים המרכזיים מוצגים תמיד</small></span></label>'+
-  '<label class="ck"><input type="checkbox" data-f="rc" '+(S.f.rc?'checked':'')+'><span>ראשי חודשים</span></label>'+
-  '<label class="ck"><input type="checkbox" data-f="bday" '+(S.f.bday?'checked':'')+'><span>ימי הולדת</span></label>'+
-  '<p class="note"><b>סנכרון עם גוגל:</b> '+esc(G.msg||'')+(G.at?'<br>סנכרון אחרון: '+new Date(G.at).toLocaleString('he-IL'):'')+'</p>'+
-  (LS.get('email','')?'<p class="note">חשבון גוגל: '+esc(LS.get('email',''))+'</p>':'')+'<button class="pr" id="syncnow">'+(tok()?'לסנכרן עכשיו':'להתחבר לגוגל ולסנכרן')+'</button>'+(tok()?'<button class="sec" id="gout">להתנתק מגוגל</button>':'')+
-  '<p class="note">כל האירועים, כולל אלה שמגיעים מגוגל, נשמרים במכשיר ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. ימי ההולדת מגוגל מגיעים מאנשי הקשר שלך. ההתחברות לגוגל תקפה לשעה, ואחר כך לחיצה אחת מחדשת אותה.</p><p class="note"><b>להתקנה כאפליקציה:</b> באייפון, בספארי: שיתוף ← הוספה למסך הבית. באנדרואיד, בכרום: תפריט ← הוספה למסך הבית.</p>');
-  sh.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;saveUI();render()});
-  $('syncnow').onclick=()=>{closeSheet();syncAll(true)};const go=$('gout');if(go)go.onclick=()=>{LS.set('tok',null);LS.set('was',0);cals=null;try{const a=fbAuth();a&&a.signOut()}catch(e){}closeSheet();setG('none','לא מחובר לגוגל. האירועים נשמרים במכשיר.','להתחבר לגוגל')};
-}
-$('opts').onclick=openOpts;
+
 
 /* ================= Google Calendar (direct, sign-in through Firebase like the manpower app) =================
    A Firebase app signs in to Google only to get a Calendar token (about an hour). While it is valid,
@@ -485,13 +526,14 @@ async function gf(path,opt={}){
   return j;
 }
 function renderStat(){
-  const st=$('stat');const cls=G.st==='ok'?'ok':G.st==='off'?'off':G.st==='err'?'err':'';
+  const st=$('stat');const sn=$('syncnow');if(sn)sn.textContent=tok()?'לסנכרן עכשיו':'להתחבר לגוגל ולסנכרן';const cls=G.st==='ok'?'ok':G.st==='off'?'off':G.st==='err'?'err':'';
   const pend=local.filter(e=>e.pending==='create'||e.pending==='delete').length;
   let t=G.st==='busy'?'מסנכרן עם גוגל…':G.msg||'';
   if(G.st==='ok'&&G.at)t='מסונכרן עם גוגל · '+new Date(G.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
   if(pend)t+=' · '+pend+' ממתינים לשליחה';
-  st.innerHTML='<span class="dot '+cls+'"></span><span>'+esc(t)+'</span>'+(G.btn?'<button id="gbtn">'+esc(G.btn)+'</button>':'')+(G.link?'<a href="'+G.link+'" target="_blank" rel="noopener" style="color:#fff">להפעלה</a>':'');
-  const b=$('gbtn');if(b)b.onclick=()=>syncAll(true);
+  st.innerHTML='<span class="dot '+cls+'"></span><span>'+esc(t)+'</span>'+(G.link?'<a href="'+G.link+'" target="_blank" rel="noopener" style="color:#fff">להפעלה</a>':'');
+  const b=$('gbtn');if(b)b.onclick=()=>{closeDrawer();syncAll(true)};
+  $('bdg').hidden=!(G.st==='err'||pend>0);
 }
 function setG(st,msg,btn,link){G.st=st;G.msg=msg;G.btn=btn||'';G.link=link||'';renderStat()}
 function errMsg(e){
