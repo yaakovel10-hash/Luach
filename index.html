@@ -99,7 +99,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .cell.out .dn{opacity:.28}.cell.out .ch,.cell.out .more{opacity:.3;filter:grayscale(.7)}
 .cell.tdy .dn b{background:var(--ink);color:var(--bg)}
 .cell.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--selb)}
-.cell.insel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--acc)}
+.cell.insel{background:light-dark(#d9dbe0,#3a3a3a);box-shadow:none;transition:background-color .12s}
 .ch{margin-top:2px;font-size:12px;line-height:1.25;border-radius:4px;padding:1px 3px;overflow:hidden;background:var(--chip);color:#fff;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:normal;word-break:keep-all;text-align:center;letter-spacing:-.2px}
 .ch.uev{overflow-wrap:anywhere;word-break:normal}
 .grid.compact .ch{-webkit-line-clamp:1}
@@ -123,7 +123,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .ah{font-size:15px;color:var(--mute);margin:18px 8px 8px;display:flex;justify-content:space-between;gap:8px}
 .ah b{color:var(--ink);font-weight:600}
 .wrow{display:flex;gap:10px;background:var(--tile);border-radius:14px;padding:10px;margin-bottom:6px;min-height:72px;touch-action:manipulation}
-.wrow.insel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--acc)}
+.wrow.insel{background:light-dark(#d9dbe0,#3a3a3a);box-shadow:none;transition:background-color .12s}
 .wrow .wd{flex:0 0 58px;text-align:center;line-height:1.15}
 .wrow .wd i{font-style:normal;font-size:13px;color:var(--mute);display:block}
 .wrow .wd b{font-size:24px;font-weight:600;display:inline-block;padding:0 5px;border-radius:7px}
@@ -146,7 +146,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .mg .td{background:var(--ink);color:var(--bg)}
 .mg .ev::after{content:"";position:absolute;bottom:0;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--acc)}
 .mg .bd::after{background:var(--bd)}
-.mg .insel{background:var(--sel)}
+.mg .insel{background:light-dark(#d9dbe0,#3a3a3a)}
 </style>
 <main id="main" aria-live="polite"></main>
 
@@ -190,6 +190,10 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .ptr.back{transition:transform .35s var(--ease),opacity .25s}
 .ptr.spin svg{animation:ptrspin .7s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
+.selchip{position:fixed;z-index:8;left:0;top:0;border:0;border-radius:20px;background:light-dark(#5f6168,#5a5a5a);color:#fff;padding:7px 14px;text-align:center;box-shadow:0 4px 14px #0007;opacity:0;pointer-events:none;transform:translate(var(--x),var(--y)) scale(.85);transition:opacity .18s,transform .22s var(--ease);white-space:nowrap;line-height:1.2}
+.selchip.on{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}
+body.selmode .selchip.on{pointer-events:auto}
+.selchip b{display:block;font-size:15px;font-weight:600}.selchip small{display:block;font-size:12px;opacity:.8}
 body.selmode .spanb{top:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
 .spanb b{display:block;font-size:20px;font-weight:700;white-space:nowrap}
 .spanb small{display:block;font-size:13px;opacity:.7;white-space:nowrap}
@@ -197,6 +201,7 @@ body.selmode .spanb{top:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
 </style>
 <div class="ptr" id="ptr" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></div>
 <div class="spanb" id="spanb" aria-live="polite"><b></b><small></small></div>
+<button class="selchip" id="selchip" aria-live="polite"><b>הוסף אירוע</b><small></small></button>
 <div class="edgeh" id="edgeh"><span></span><i></i></div>
 <button class="pill" id="pill"><span id="pillt">הוסף</span><svg class="i" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
 
@@ -743,9 +748,16 @@ function spanLen(a,b){
   return txt;
 }
 const shortD=rd=>S.mode==='heb'?gem(hebFromRD(rd).d)+' '+hmName(hebFromRD(rd).m,hebFromRD(rd).y):ymd(rd)[2]+' ב'+GM[ymd(rd)[1]-1];
-function showSpan(a,b){const el=$('spanb');el.querySelector('b').textContent=spanLen(a,b);el.querySelector('small').textContent=a===b?shortD(a):shortD(a)+' – '+shortD(b);el.classList.add('on')}
-const hideSpan=()=>$('spanb').classList.remove('on');
-function paint(){const a=Math.min(lp.a,lp.b),b=Math.max(lp.a,lp.b);main.querySelectorAll('[data-rd]').forEach(c=>c.classList.toggle('insel',+c.dataset.rd>=a&&+c.dataset.rd<=b));showSpan(a,b)}
+let chipEnd=null;addEventListener("scroll",()=>{if(chipEnd!=null)placeChip()},{passive:true});
+function showSpan(a,b,end){const ch=$('selchip');ch.querySelector('small').textContent=a===b?shortD(a):spanLen(a,b);
+  if(end!=null)chipEnd=end;placeChip()}
+function placeChip(){const ch=$('selchip');const c=chipEnd!=null&&main.querySelector('[data-rd="'+chipEnd+'"]');
+  if(!c){ch.classList.remove('on');return}const r=c.getBoundingClientRect(),w=ch.offsetWidth||110,h=ch.offsetHeight||44;
+  let x=r.left+r.width/2-w/2,y=r.top-h-6;if(y<70)y=r.bottom+6;x=Math.max(8,Math.min(innerWidth-w-8,x));
+  ch.style.setProperty('--x',x+'px');ch.style.setProperty('--y',y+'px');ch.classList.add('on')}
+const hideSpan=()=>{$('selchip').classList.remove('on');chipEnd=null};
+$('selchip').onclick=()=>{if(!S.range)return;const[a,b]=S.range;clearRange();openAdd(a,b)};
+function paint(){const a=Math.min(lp.a,lp.b),b=Math.max(lp.a,lp.b);main.querySelectorAll('[data-rd]').forEach(c=>c.classList.toggle('insel',+c.dataset.rd>=a&&+c.dataset.rd<=b));showSpan(a,b,lp.b)}
 function startLP(x,y,t){if(S.view==='day')return;if(S.range&&!t.closest('.grid,.wrow,.mg'))return;const c=t.closest&&t.closest('[data-rd]');if(!c)return;lp={x,y,a:+c.dataset.rd,b:+c.dataset.rd,on:false};lp.tm=setTimeout(()=>{if(!lp)return;lp.on=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}paint()},380)}
 function moveLP(x,y,ev){if(!lp)return false;if(!lp.on){if(Math.hypot(x-lp.x,y-lp.y)>10){clearTimeout(lp.tm);lp=null}return false}ev.preventDefault();const c=cellAt(x,y);if(c&&+c.dataset.rd!==lp.b){lp.b=+c.dataset.rd;paint()}
   if(S.view==='month'){const g=$('grid');if(g){const r=g.getBoundingClientRect();const edge=y>r.bottom-26?1:y<r.top+26?-1:0;
@@ -758,10 +770,10 @@ function showEdge(e){const h=$('edgeh');if(!e){h.className='edgeh';return}const 
   h.querySelector('span').textContent=e>0?'ממשיך לחודש הבא':'חוזר לחודש הקודם';h.style.top=(e>0?r.bottom-52:r.top+8)+'px';
   h.className='edgeh';void h.offsetWidth;h.className='edgeh on'}
 function endLP(ev){if(!lp)return;clearTimeout(lp.tm);clearTimeout(lp.et);showEdge(0);const s=lp;lp=null;if(!s.on)return;
-  ev.preventDefault();noClick=true;setTimeout(()=>noClick=false,400);setRange(Math.min(s.a,s.b),Math.max(s.a,s.b))}
-function setRange(a,b){S.range=[a,b];document.body.classList.add('selmode');applyRange();showSpan(a,b);updatePill()}
+  ev.preventDefault();noClick=true;setTimeout(()=>noClick=false,400);setRange(Math.min(s.a,s.b),Math.max(s.a,s.b),s.b)}
+function setRange(a,b,end){S.range=[a,b];document.body.classList.add('selmode');applyRange();showSpan(a,b,end==null?b:end);updatePill()}
 function clearRange(){if(!S.range)return;S.range=null;document.body.classList.remove('selmode');main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'));hideSpan();updatePill()}
-function applyRange(){const r=S.range;main.querySelectorAll('[data-rd]').forEach(c=>c.classList.toggle('insel',!!r&&+c.dataset.rd>=r[0]&&+c.dataset.rd<=r[1]))}
+function applyRange(){if(S.range)requestAnimationFrame(placeChip);const r=S.range;main.querySelectorAll('[data-rd]').forEach(c=>c.classList.toggle('insel',!!r&&+c.dataset.rd>=r[0]&&+c.dataset.rd<=r[1]))}
 $('cansel').onclick=clearRange;
 $('editsel').onclick=()=>{const[a,b]=S.range;clearRange();openAdd(a,b)};
 main.addEventListener('touchstart',e=>{
@@ -773,7 +785,7 @@ main.addEventListener('touchstart',e=>{
   tg.addEventListener('touchmove',mv,{passive:false});tg.addEventListener('touchend',en);tg.addEventListener('touchcancel',cn);
 },{passive:true});
 /* (touch moves for long-press are bound per touch below) */
-function lpCancel(){if(lp){const on=lp.on;clearTimeout(lp.tm);clearTimeout(lp.et);showEdge(0);lp=null;if(on){if(S.range){applyRange();showSpan(S.range[0],S.range[1])}else{hideSpan();main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'))}}}}
+function lpCancel(){if(lp){const on=lp.on;clearTimeout(lp.tm);clearTimeout(lp.et);showEdge(0);lp=null;if(on){if(S.range){applyRange();showSpan(S.range[0],S.range[1],S.range[1])}else{hideSpan();main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'))}}}}
 main.addEventListener('mousedown',e=>{if(e.button===0)startLP(e.clientX,e.clientY,e.target)});
 window.addEventListener('mousemove',e=>{if(lp&&lp.on)moveLP(e.clientX,e.clientY,e);else if(lp)moveLP(e.clientX,e.clientY,e)});
 window.addEventListener('mouseup',endLP);
