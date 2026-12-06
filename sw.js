@@ -1,6 +1,6 @@
 // לוח שנה – שומר את האפליקציה בטלפון כדי שתיפתח מיד, גם בלי אינטרנט.
 // האירועים עצמם נשמרים בזיכרון של הדפדפן (localStorage), לא כאן.
-const CACHE = "luach-v3";
+const CACHE = "luach-v4";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
@@ -10,7 +10,7 @@ const SHELL = [
 const CACHEABLE = ["https://www.gstatic.com/firebasejs/", "https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: "reload" })).catch(() => null)))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("luach-") && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim()));
@@ -25,7 +25,7 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate" || (mine && /\/(index\.html)?$/.test(url.pathname))) {
     e.respondWith((async () => {
       try {
-        const res = await fetch(req, { cache: "no-cache" });
+        const res = await fetch(new Request(url.origin + url.pathname, { cache: "no-cache", credentials: "same-origin" }));
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); }
         return res;
       } catch (_) {

@@ -656,7 +656,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 render();
 redirectBack();
 if(navigator.onLine&&tok())syncAll();else{const[st,m,b]=navigator.onLine?errMsg({code:'token'}):['off','אין אינטרנט. מוצגים הנתונים השמורים במכשיר.'];setG(st,m,b)}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){
+  // when a new version of the app arrives, switch to it right away (once)
+  const had=!!navigator.serviceWorker.controller;let swapped=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!swapped){swapped=true;location.reload()}});
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+}
 }
 </script>
 
