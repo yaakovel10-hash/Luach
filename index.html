@@ -49,10 +49,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .ttl{flex:1;display:flex;align-items:center;gap:10px;padding:0 4px;white-space:nowrap;overflow:hidden;line-height:1.1}
 .ttl b{font-size:30px;font-weight:700;letter-spacing:-.3px}
 .ttl .mn{font-style:normal;font-size:.5em;font-weight:500;color:var(--mute);vertical-align:.35em;margin-inline-start:2px}
-.subb{border:0;background:none;padding:4px 6px;margin:0 -6px;font-size:17px;font-weight:500;color:light-dark(#5c5f66,#b0b0b0);display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;max-width:100%;overflow:hidden;border-radius:10px;min-height:40px;justify-content:center}
-.subb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.subb:active{background:var(--tile)}
-.subb:empty{display:none}
+.subb{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:40px;max-width:100%;overflow:hidden}
+.subp{border:0;background:none;font:inherit;font-size:17px;font-weight:500;line-height:1.2;color:light-dark(#5c5f66,#b0b0b0);padding:2px 8px;margin:0 -8px;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% + 16px)}
+.subp:active{background:var(--tile);color:var(--ink)}
+
 .sel-only{display:none}
 body.selmode .sel-only{display:grid;animation:pop .34s var(--ease)}
 body.selmode #search,body.selmode #today{display:none}
@@ -63,7 +63,7 @@ body.selmode #search,body.selmode #today{display:none}
 <header class="top">
   <div class="row1">
     <button class="ib" id="menu" aria-label="תפריט" aria-controls="dr" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span class="bdg" id="bdg" hidden></span></button>
-    <div class="ttl"><b id="ttl">&nbsp;</b><button id="sub" class="subb" aria-label="החלפה בין חודשים עבריים ולועזיים"></button></div>
+    <div class="ttl"><b id="ttl">&nbsp;</b><div id="sub" class="subb" role="group" aria-label="מעבר לחודש מהסוג השני"></div></div>
     <button class="ib" id="search" aria-label="חיפוש"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button>
     <button class="ib" id="today" aria-label="היום"><span class="tdb" id="tdn">1</span></button>
     <button class="ib sel-only" id="cansel" aria-label="ביטול הסימון"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -429,15 +429,15 @@ function render(){
 }
 const gmN=m=>GM[m-1]+' ('+m+')';
 function monthsOnly(a,b){if(S.mode==='heb'){const x=ymd(a)[1],y=ymd(b)[1];return x===y?gmN(x):gmN(x)+' – '+gmN(y)}const h1=hebFromRD(a),h2=hebFromRD(b);return h1.m===h2.m?hmName(h1.m,h1.y):hmName(h1.m,h1.y)+' – '+hmName(h2.m,h2.y)}
-function setTitle(main1,sub1){$('ttl').innerHTML=esc(main1).replace(/ \((\d{1,2})\)/,' <i class="mn">$1</i>');$('sub').innerHTML=(sub1||'').split(' – ').filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')}
+function setTitle(main1,sub1,tg){$('ttl').innerHTML=esc(main1).replace(/ \((\d{1,2})\)/,' <i class="mn">$1</i>');$('sub').innerHTML=(sub1||'').split(' – ').filter(Boolean).map((x,i)=>'<button class="subp"'+(tg&&tg[i]!=null?' data-rd="'+tg[i]+'"':'')+'>'+esc(x)+'</button>').join('')}
 const SHORT=[[/^ערב ראש השנה/,'ערב ר״ה'],[/^ערב יום כיפור/,'ערב יוה״כ'],[/^חול המועד/,'חוה״מ'],[/^הושענא רבה/,'הושע״ר'],[/^שמיני עצרת/,'שמח״ת'],[/^חנוכה/,'חנוכה'],[/^צום עשרה בטבת/,'י׳ בטבת'],[/^תענית אסתר/,'ת׳ אסתר'],[/^שביעי של פסח/,'שביעי פסח'],[/^צום י״ז בתמוז/,'י״ז בתמוז'],[/^ראש חודש/,'ר״ח']];
 function shortName(it){if(it.e)return it.t;for(const[re,v]of SHORT)if(re.test(it.t))return v;return it.t.split(' · ')[0]}
 function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClientRect().bottom;const vh=window.visualViewport?visualViewport.height:innerHeight;return Math.max(64,Math.floor((vh-hb-40-96-(weeks-1)*4)/weeks))}
 const ROWC=54;
 function rMonth(){
   const m=monthOf(S.cursor);
-  if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y;setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1))}
-  else{const[y,mo]=ymd(m.s);setTitle(gmN(mo)+(y!==ymd(TODAY)[0]?' '+y:''),monthsOnly(m.s,m.s+m.n-1))}
+  if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y;setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1])}
+  else{const[y,mo]=ymd(m.s);setTitle(gmN(mo)+(y!==ymd(TODAY)[0]?' '+y:''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1])}
   const st=m.s-dow(m.s),weeks=Math.ceil((dow(m.s)+m.n)/7);
   if(S.open&&!(S.sel>=st&&S.sel<st+weeks*7))S.open=false;
   const full=fullRowH(weeks),mx=Math.max(1,Math.floor((full-40)/30));
@@ -541,7 +541,10 @@ $('today').onclick=()=>{S.cursor=S.sel=TODAY;if(S.view==='month')S.open=true;ren
 $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;S.cursor=S.view==='agenda'?TODAY:S.sel;saveUI();closeDrawer();render();window.scrollTo(0,0)};
 function flipMode(){S.mode=S.mode==='heb'?'greg':'heb';saveUI();render();main.classList.remove('vin');void main.offsetWidth;main.classList.add('vin')}
 $('hebsw').onclick=flipMode;
-$('sub').onclick=flipMode;
+$('sub').onclick=e=>{const b=e.target.closest('.subp');if(!b)return;
+  if(b.dataset.rd==null||S.view!=='month')return flipMode();
+  const rd=+b.dataset.rd;S.mode=S.mode==='heb'?'greg':'heb';const m=monthOf(rd);
+  S.cursor=m.s;S.sel=TODAY>=m.s&&TODAY<m.s+m.n?TODAY:m.s;S.open=false;saveUI();render();main.classList.remove('vin');void main.offsetWidth;main.classList.add('vin')};
 $('pill').onclick=()=>{if(S.range){const[a,b]=S.range;clearRange();openAdd(a,b)}else openAdd(S.sel,S.sel)};
 const dov=$('dov');
 function openDrawer(){dov.classList.add('on');$('menu').setAttribute('aria-expanded','true')}
