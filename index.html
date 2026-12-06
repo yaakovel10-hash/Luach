@@ -47,6 +47,11 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .ttl{flex:1;display:flex;align-items:baseline;gap:8px;padding:0 4px;white-space:nowrap;overflow:hidden}
 .ttl b{font-size:30px;font-weight:700;letter-spacing:-.3px}
 .ttl span{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.sel-only{display:none}
+body.selmode .sel-only{display:grid;animation:pop .34s var(--ease)}
+body.selmode #search,body.selmode #today{display:none}
+.ib.pen{background:var(--acc);color:#fff}.ib.pen:active{background:var(--acc);filter:brightness(1.15)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
 .tdb{width:30px;height:30px;border:2px solid currentColor;border-radius:8px;display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1}
 </style>
 <header class="top">
@@ -55,6 +60,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <div class="ttl"><b id="ttl">&nbsp;</b><span id="sub"></span></div>
     <button class="ib" id="search" aria-label="חיפוש"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button>
     <button class="ib" id="today" aria-label="היום"><span class="tdb" id="tdn">1</span></button>
+    <button class="ib sel-only" id="cansel" aria-label="ביטול הסימון"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="ib sel-only pen" id="editsel" aria-label="הוספת אירוע לימים שסומנו"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20z"/><path d="M13.8 7l3.2 3.2"/></svg></button>
   </div>
 </header>
 
@@ -163,6 +170,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 <style>
 .spanb{position:fixed;z-index:7;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-14px) scale(.96);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:22px;padding:10px 20px;text-align:center;box-shadow:0 8px 24px #0006;transition:opacity .25s var(--ease),transform .35s var(--ease);max-width:92vw}
 .spanb.on{opacity:1;transform:translate(-50%,0) scale(1)}
+body.selmode .spanb{top:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
 .spanb b{display:block;font-size:20px;font-weight:700;white-space:nowrap}
 .spanb small{display:block;font-size:13px;opacity:.7;white-space:nowrap}
 .dur{font-size:14px;color:var(--acc);margin:-4px 0 10px;min-height:20px}
@@ -388,6 +396,7 @@ function render(){
   $('hebsw').setAttribute('aria-checked',S.mode==='heb');
   $('tdn').textContent=S.mode==='heb'?gem(hebFromRD(TODAY).d).replace(/[׳״]/g,''):String(ymd(TODAY)[2]);
   ({day:rDay,week:rWeek,month:rMonth,year:rYear,agenda:rAgenda})[S.view]();
+  applyRange();
   if(lastView!==S.view){if(lastView){main.classList.remove('vin');void main.offsetWidth;main.classList.add('vin')}lastView=S.view}
   updatePill();
   renderStat();
@@ -435,6 +444,7 @@ function setOpen(open,rd){
   updatePill();
 }
 function updatePill(){
+  if(S.range){const n=S.range[1]-S.range[0]+1;$('pillt').textContent=n===1?'הוסף ליום הזה':n===2?'הוסף ליומיים האלה':'הוסף ל־'+n+' הימים';return}
   const[,m,d]=ymd(S.sel);
   $('pillt').textContent=S.mode==='heb'?'הוסף ב'+gem(hebFromRD(S.sel).d)+' ב'+hmName(hebFromRD(S.sel).m,hebFromRD(S.sel).y):'הוסף ב־'+d+' ב'+GMs[m-1];
 }
@@ -504,13 +514,13 @@ function step(dir){
 $('today').onclick=()=>{S.cursor=S.sel=TODAY;if(S.view==='month')S.open=true;render();window.scrollTo(0,0)};
 $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;S.cursor=S.view==='agenda'?TODAY:S.sel;saveUI();closeDrawer();render();window.scrollTo(0,0)};
 $('hebsw').onclick=()=>{S.mode=S.mode==='heb'?'greg':'heb';saveUI();render()};
-$('pill').onclick=()=>openAdd(S.sel,S.sel);
+$('pill').onclick=()=>{if(S.range){const[a,b]=S.range;clearRange();openAdd(a,b)}else openAdd(S.sel,S.sel)};
 const dov=$('dov');
 function openDrawer(){dov.classList.add('on');$('menu').setAttribute('aria-expanded','true')}
 function closeDrawer(){dov.classList.remove('on');$('menu').setAttribute('aria-expanded','false')}
 $('menu').onclick=openDrawer;
 dov.addEventListener('click',e=>{if(e.target===dov)closeDrawer()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();clearRange()}});
 $('syncnow').onclick=()=>{closeDrawer();syncAll(true)};
 $('gacc').onclick=()=>{if(!tok()){closeDrawer();syncAll(true)}else openSettings()};
 $('gear').onclick=()=>{openSettings()};
@@ -629,7 +639,7 @@ const shortD=rd=>S.mode==='heb'?gem(hebFromRD(rd).d)+' '+hmName(hebFromRD(rd).m,
 function showSpan(a,b){const el=$('spanb');el.querySelector('b').textContent=spanLen(a,b);el.querySelector('small').textContent=a===b?shortD(a):shortD(a)+' – '+shortD(b);el.classList.add('on')}
 const hideSpan=()=>$('spanb').classList.remove('on');
 function paint(){const a=Math.min(lp.a,lp.b),b=Math.max(lp.a,lp.b);main.querySelectorAll('[data-rd]').forEach(c=>c.classList.toggle('insel',+c.dataset.rd>=a&&+c.dataset.rd<=b));showSpan(a,b)}
-function startLP(x,y,t){if(S.view==='day')return;const c=t.closest&&t.closest('[data-rd]');if(!c)return;lp={x,y,a:+c.dataset.rd,b:+c.dataset.rd,on:false};lp.tm=setTimeout(()=>{if(!lp)return;lp.on=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}paint()},380)}
+function startLP(x,y,t){if(S.view==='day')return;if(S.range&&!t.closest('.grid,.wrow,.mg'))return;const c=t.closest&&t.closest('[data-rd]');if(!c)return;lp={x,y,a:+c.dataset.rd,b:+c.dataset.rd,on:false};lp.tm=setTimeout(()=>{if(!lp)return;lp.on=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}paint()},380)}
 function moveLP(x,y,ev){if(!lp)return false;if(!lp.on){if(Math.hypot(x-lp.x,y-lp.y)>10){clearTimeout(lp.tm);lp=null}return false}ev.preventDefault();const c=cellAt(x,y);if(c&&+c.dataset.rd!==lp.b){lp.b=+c.dataset.rd;paint()}
   if(S.view==='month'){const g=$('grid');if(g){const r=g.getBoundingClientRect();const edge=y>r.bottom+6?1:y<r.top-6?-1:0;
     if(edge!==lp.edge){clearTimeout(lp.et);lp.edge=edge;if(edge)armEdge()}}}
@@ -637,7 +647,13 @@ function moveLP(x,y,ev){if(!lp)return false;if(!lp.on){if(Math.hypot(x-lp.x,y-lp
 function armEdge(){lp.et=setTimeout(()=>{if(!lp||!lp.on||!lp.edge)return;const e=lp.edge;S.open=false;step(e);
   const cells=main.querySelectorAll('.grid .cell');const m=monthOf(S.cursor);lp.b=e>0?Math.max(lp.b,m.s+m.n-1):Math.min(lp.b,m.s);paint();
   if(cells.length)armEdge()},700)}
-function endLP(ev){if(!lp)return;clearTimeout(lp.tm);clearTimeout(lp.et);hideSpan();const s=lp;lp=null;if(s.on){ev.preventDefault();noClick=true;setTimeout(()=>noClick=false,400);main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'));openAdd(Math.min(s.a,s.b),Math.max(s.a,s.b))}}
+function endLP(ev){if(!lp)return;clearTimeout(lp.tm);clearTimeout(lp.et);const s=lp;lp=null;if(!s.on)return;
+  ev.preventDefault();noClick=true;setTimeout(()=>noClick=false,400);setRange(Math.min(s.a,s.b),Math.max(s.a,s.b))}
+function setRange(a,b){S.range=[a,b];document.body.classList.add('selmode');applyRange();showSpan(a,b);updatePill()}
+function clearRange(){if(!S.range)return;S.range=null;document.body.classList.remove('selmode');main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'));hideSpan();updatePill()}
+function applyRange(){const r=S.range;main.querySelectorAll('[data-rd]').forEach(c=>c.classList.toggle('insel',!!r&&+c.dataset.rd>=r[0]&&+c.dataset.rd<=r[1]))}
+$('cansel').onclick=clearRange;
+$('editsel').onclick=()=>{const[a,b]=S.range;clearRange();openAdd(a,b)};
 main.addEventListener('touchstart',e=>{
   if(e.touches.length!==1){lp&&clearTimeout(lp.tm);lp=null;return}
   startLP(e.touches[0].clientX,e.touches[0].clientY,e.target);if(!lp)return;
@@ -647,7 +663,7 @@ main.addEventListener('touchstart',e=>{
   tg.addEventListener('touchmove',mv,{passive:false});tg.addEventListener('touchend',en);tg.addEventListener('touchcancel',cn);
 },{passive:true});
 /* (touch moves for long-press are bound per touch below) */
-function lpCancel(){if(lp){clearTimeout(lp.tm);clearTimeout(lp.et);hideSpan();lp=null;main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'))}}
+function lpCancel(){if(lp){const on=lp.on;clearTimeout(lp.tm);clearTimeout(lp.et);lp=null;if(on){if(S.range){applyRange();showSpan(S.range[0],S.range[1])}else{hideSpan();main.querySelectorAll('.insel').forEach(c=>c.classList.remove('insel'))}}}}
 main.addEventListener('mousedown',e=>{if(e.button===0)startLP(e.clientX,e.clientY,e.target)});
 window.addEventListener('mousemove',e=>{if(lp&&lp.on)moveLP(e.clientX,e.clientY,e);else if(lp)moveLP(e.clientX,e.clientY,e)});
 window.addEventListener('mouseup',endLP);
@@ -655,6 +671,7 @@ main.addEventListener('contextmenu',e=>e.preventDefault());
 main.addEventListener('click',e=>{
   if(noClick)return;
   const t=e.target;
+  if(S.range&&t.closest('[data-rd]')){clearRange();return}
   if(t.closest('[data-act=addsel]'))return openAdd(S.sel,S.sel);
   const ev=t.closest('[data-eid]');if(ev&&!(S.view==='month'&&t.closest('.grid')))return openDetail(ev.dataset.eid);
   const mo=t.closest('[data-month]');if(mo){S.cursor=S.sel=+mo.dataset.month;S.view='month';saveUI();return render()}
