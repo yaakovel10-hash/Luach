@@ -498,6 +498,8 @@ function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClie
 const rowFor=(open,full)=>open&&!LAND()?ROWC:full;
 const ROWC=54;
 const BIG=()=>document.documentElement.dataset.cell==='big';
+// every letter/digit gets the same width (half the square), so all dates look the same size
+function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><text x="50" y="95" text-anchor="middle" textLength="'+(47*t.length)+'" lengthAdjust="spacingAndGlyphs">'+t+'</text></svg>'}
 function rMonth(){
   const m=monthOf(S.cursor);
   if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y,x1=ymd(m.s)[1],x2=ymd(m.s+m.n-1)[1];setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1],x1===x2?GMs[x1-1]:GMs[x1-1]+' – '+GMs[x2-1])}
@@ -508,7 +510,7 @@ function rMonth(){
   let h='<div class="wk">'+WD2.map((w,i)=>'<span class="f'+i+'">'+w+'</span>').join('')+'</div><div class="grid noanim'+(S.open&&!LAND()?' compact':'')+'" id="grid" style="--rh:'+rowFor(S.open,full)+'px">';
   for(let i=0;i<weeks*7;i++){const rd=st+i;const its=itemsFor(rd);const out=rd<m.s||rd>=m.s+m.n;
     const list=its.length>mx?its.slice(0,mx-1):its;
-    h+='<div class="cell f'+dow(rd)+(out?' out':'')+(rd===TODAY?' tdy':'')+(S.open&&rd===S.sel?' sel':'')+(its.some(x=>x.k==='hol')?' holi':'')+'" data-rd="'+rd+'"><i class="bg"></i>'+(BIG()?'<svg class="bigd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><text x="50" y="95" text-anchor="middle" textLength="94" lengthAdjust="spacingAndGlyphs">'+prim(rd).replace(/[׳״'"]/g,'')+'</text></svg>':'')+'<div class="clip"><div class="dn"><b>'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div>'+
+    h+='<div class="cell f'+dow(rd)+(out?' out':'')+(rd===TODAY?' tdy':'')+(S.open&&rd===S.sel?' sel':'')+(its.some(x=>x.k==='hol')?' holi':'')+'" data-rd="'+rd+'"><i class="bg"></i>'+(BIG()?bigSvg(prim(rd)):'')+'<div class="clip"><div class="dn"><b>'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div>'+
     list.map(it=>'<div class="'+chipCls(it)+(it.e?' uev':'')+'">'+esc(shortName(it))+'</div>').join('')+(its.length>mx?'<div class="more">+'+(its.length-list.length)+'</div>':'')+'</div></div>'}
   h+='</div><section class="dp'+(S.open?'':' hide')+'" id="dp"'+(S.open?'':' style="display:none"')+'>'+(S.open?dayPane(S.sel):'')+'</section>';
   main.innerHTML=h;
