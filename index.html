@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>לוח שנה</title>
-<script>try{if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst'))==='big')document.documentElement.dataset.cell='big';if(JSON.parse(localStorage.getItem('luach.chipst')||'"side"')==='side')document.documentElement.dataset.chip='side'}catch(e){}</script>
+<script>try{if(JSON.parse(localStorage.getItem('luach.mwm')||'"on"')==='off')document.documentElement.dataset.mwm='off';if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst'))==='big')document.documentElement.dataset.cell='big';if(JSON.parse(localStorage.getItem('luach.chipst')||'"side"')==='side')document.documentElement.dataset.chip='side'}catch(e){}</script>
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.json">
@@ -203,6 +203,14 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 :root[data-chip=side] .grid .ch.fast,:root[data-chip=side] .grid .ch.rc{border-right-color:var(--mute);color:var(--mute)}
 :root[data-chip=side] .grid .ch.pend{border-right-style:dashed}
 </style>
+<style>
+.mwm{position:fixed;z-index:2;left:0;right:0;top:0;bottom:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.mwm svg{width:96vw;height:72vh;color:var(--ink);opacity:.07}
+.mwm text{font:900 100px 'Frank Ruhl Libre',Rubik,system-ui,sans-serif;fill:currentColor}
+:root[data-mwm=off] .mwm{display:none}
+main{position:relative;z-index:0}
+</style>
+<div class="mwm" id="mwm" aria-hidden="true"></div>
 <main id="main" aria-live="polite"></main>
 
 <style>
@@ -495,6 +503,8 @@ function render(){
   main.classList.toggle('mview',S.view==='month');
   ({day:rDay,week:rWeek,month:rMonth,year:rYear,agenda:rAgenda})[S.view]();
   applyRange();fitSub();
+  {let t='';if(S.view==='month'||S.view==='week'){const r=S.view==='month'?monthOf(S.cursor).s:S.cursor-dow(S.cursor)+3;t=S.mode==='heb'?hmName(hebFromRD(r).m,hebFromRD(r).y).replace(/[׳״]/g,''):String(ymd(r)[1])}
+   const w=$('mwm');if(w.dataset.t!==t){w.dataset.t=t;w.innerHTML=t?'<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid meet"><text x="50" y="62" text-anchor="middle" direction="ltr" font-size="'+(t.length>2?Math.round(150/t.length):78)+'">'+esc(t)+'</text></svg>':''}}
   if(lastView!==S.view){if(lastView){main.classList.remove('vin');void main.offsetWidth;main.classList.add('vin')}lastView=S.view}
   updatePill();
   renderStat();
@@ -672,6 +682,7 @@ function openSettings(){
   openSheet('<h2>הגדרות'+X+'</h2>'+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
   '<div class="f"><span>כיתוב האירועים</span><div class="palsw" id="chipsw"><button data-ch="side">פס בצד</button><button data-ch="fill">פס צבעוני</button></div></div>'+
+  '<div class="f"><span>מספר החודש ברקע</span><div class="palsw" id="mwmsw"><button data-w="on">מוצג</button><button data-w="off">מוסתר</button></div></div>'+
   '<div class="f"><span>ערכת צבעים</span><div class="palsw"><button data-pal="sam">סמסונג</button><button data-pal="old">קודמת</button></div></div>'+
   '<p class="note"><b>יומן גוגל:</b> '+esc(G.msg||'')+(em?'<br>חשבון: '+esc(em):'')+(G.at?'<br>סנכרון אחרון: '+esc(new Date(G.at).toLocaleString('he-IL')):'')+'</p>'+
   (hasGoogle()?'<button class="sec" id="gout">התנתקות מגוגל</button>':'<button class="pr" id="gin">התחברות לגוגל</button>')+
@@ -682,6 +693,8 @@ function openSettings(){
   const palMark=()=>sh.querySelectorAll('.palsw button[data-pal]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===(document.documentElement.dataset.pal||'sam'))));palMark();
   const chMark=()=>sh.querySelectorAll('#chipsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ch===(document.documentElement.dataset.chip||'fill'))));chMark();
   sh.querySelectorAll('#chipsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.ch;if(v==='side')document.documentElement.dataset.chip='side';else delete document.documentElement.dataset.chip;LS.set('chipst',v);chMark()});
+  const wMark=()=>sh.querySelectorAll('#mwmsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===(document.documentElement.dataset.mwm==='off'?'off':'on'))));wMark();
+  sh.querySelectorAll('#mwmsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.w;if(v==='off')document.documentElement.dataset.mwm='off';else delete document.documentElement.dataset.mwm;LS.set('mwm',v);wMark()});
   const csMark=()=>sh.querySelectorAll('#cellsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cs===(document.documentElement.dataset.cell||'norm'))));csMark();
   sh.querySelectorAll('#cellsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.cs;if(v==='big')document.documentElement.dataset.cell='big';else delete document.documentElement.dataset.cell;LS.set('cellst',v);csMark();render()});
   sh.querySelectorAll('.palsw button[data-pal]').forEach(b=>b.onclick=()=>{const v=b.dataset.pal;if(v==='old')document.documentElement.dataset.pal='old';else delete document.documentElement.dataset.pal;LS.set('pal',v);palMark()});
