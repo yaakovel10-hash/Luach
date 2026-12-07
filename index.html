@@ -505,8 +505,8 @@ function render(){
   main.classList.toggle('mview',S.view==='month');
   ({day:rDay,week:rWeek,month:rMonth,year:rYear,agenda:rAgenda})[S.view]();
   applyRange();fitSub();
-  {let t='';if(S.view==='month'||S.view==='week'){const r=S.view==='month'?monthOf(S.cursor).s:S.cursor-dow(S.cursor)+3;t=S.mode==='heb'?hmName(hebFromRD(r).m,hebFromRD(r).y).replace(/[׳״]/g,''):String(ymd(r)[1])}
-   const w=$('mwm');if(w.dataset.t!==t){w.dataset.t=t;const ch=[...t],n=ch.length;w.innerHTML=t?'<svg viewBox="0 0 100 '+(n*80)+'" preserveAspectRatio="xMidYMid meet"><text text-anchor="middle" direction="ltr" font-size="92">'+ch.map((c,i)=>'<tspan x="50" y="'+(i*80+72)+'">'+esc(c)+'</tspan>').join('')+'</text></svg>':''}}
+  {let t='';if(S.view==='month'||S.view==='week'){const r=S.view==='month'?monthOf(S.cursor).s:S.cursor-dow(S.cursor)+3;const mo=ymd(r)[1],ns=LS.get('mwmst','num');t=S.mode==='heb'?hmName(hebFromRD(r).m,hebFromRD(r).y).replace(/[׳״]/g,''):ns==='roman'?ROMAN[mo-1]:String(mo)}
+   const w=$('mwm');if(w.dataset.t!==t){w.dataset.t=t;const ch=[...t],n=ch.length;w.innerHTML=t?'<svg viewBox="0 0 100 '+(n*80)+'" preserveAspectRatio="xMidYMid meet"><text text-anchor="middle" direction="ltr" font-size="'+(n>3?78:92)+'">'+ch.map((c,i)=>'<tspan x="50" y="'+(i*80+72)+'">'+esc(c)+'</tspan>').join('')+'</text></svg>':''}}
   if(lastView!==S.view){if(lastView){main.classList.remove('vin');void main.offsetWidth;main.classList.add('vin')}lastView=S.view}
   updatePill();
   renderStat();
@@ -526,6 +526,7 @@ const LAND=()=>innerWidth>innerHeight&&innerHeight<620;
 function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClientRect().bottom;const vh=window.visualViewport?visualViewport.height:innerHeight;const land=LAND();return Math.max(land?34:64,Math.floor((vh-hb-(land?34:40)-(land?14:96)-(weeks-1)*4)/weeks))}
 const rowFor=(open,full)=>open&&!LAND()?ROWC:full;
 const ROWC=54;
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 const BIG=()=>document.documentElement.dataset.cell==='big';
 // every letter/digit gets the same width (half the square), so all dates look the same size
 /* big date: Frank Ruhl Libre Black (book-style Hebrew serif). Every tile uses the same scale (a two-letter date fills the width), so all letters keep the same stroke weight; single letters sit centred, wide pairs and ל / final letters may be clipped a little */
@@ -684,6 +685,7 @@ function openSettings(){
   openSheet('<h2>הגדרות'+X+'</h2>'+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
   '<div class="f"><span>כיתוב האירועים</span><div class="palsw" id="chipsw"><button data-ch="side">פס בצד</button><button data-ch="fill">פס צבעוני</button></div></div>'+
+  '<div class="f"><span>החודש ברקע (לוח לועזי)</span><div class="palsw" id="mwst"><button data-n="num">12 מספרים</button><button data-n="roman">XII רומיות</button></div></div>'+
   '<div class="f"><span>מספר החודש ברקע</span><div class="palsw" id="mwmsw"><button data-w="on">מוצג</button><button data-w="off">מוסתר</button></div></div>'+
   '<div class="f"><span>ערכת צבעים</span><div class="palsw"><button data-pal="sam">סמסונג</button><button data-pal="old">קודמת</button></div></div>'+
   '<p class="note"><b>יומן גוגל:</b> '+esc(G.msg||'')+(em?'<br>חשבון: '+esc(em):'')+(G.at?'<br>סנכרון אחרון: '+esc(new Date(G.at).toLocaleString('he-IL')):'')+'</p>'+
@@ -695,6 +697,8 @@ function openSettings(){
   const palMark=()=>sh.querySelectorAll('.palsw button[data-pal]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===(document.documentElement.dataset.pal||'sam'))));palMark();
   const chMark=()=>sh.querySelectorAll('#chipsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ch===(document.documentElement.dataset.chip||'fill'))));chMark();
   sh.querySelectorAll('#chipsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.ch;if(v==='side')document.documentElement.dataset.chip='side';else delete document.documentElement.dataset.chip;LS.set('chipst',v);chMark()});
+  const nMark=()=>sh.querySelectorAll('#mwst button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===LS.get('mwmst','num'))));nMark();
+  sh.querySelectorAll('#mwst button').forEach(b=>b.onclick=()=>{LS.set('mwmst',b.dataset.n);nMark();render()});
   const wMark=()=>sh.querySelectorAll('#mwmsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===(document.documentElement.dataset.mwm==='off'?'off':'on'))));wMark();
   sh.querySelectorAll('#mwmsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.w;if(v==='off')document.documentElement.dataset.mwm='off';else delete document.documentElement.dataset.mwm;LS.set('mwm',v);wMark()});
   const csMark=()=>sh.querySelectorAll('#cellsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cs===(document.documentElement.dataset.cell||'norm'))));csMark();
