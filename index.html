@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>לוח שנה</title>
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -178,10 +178,10 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 <style>
 .pill{position:fixed;z-index:6;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(80vw,340px);height:58px;border-radius:29px;border:0;background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 18px;font-size:19px;box-shadow:0 4px 18px #0005}
 .pill svg.i{width:30px;height:30px;stroke-width:1.6}
-.ov{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.ov{position:fixed;inset:0;bottom:var(--kb,0px);transition-property:opacity,bottom;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
 .ov.on{opacity:1;pointer-events:auto}
 .ov .sh{transform:translateY(105%);transition:transform .46s var(--ease)}.ov.on .sh{transform:none}
-.sh{background:var(--sheet);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+.sh{background:var(--sheet);width:100%;max-width:560px;max-height:calc(var(--vvh,100vh) - var(--kb,0px) - 20px);overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
 .sh h2{margin:0 0 12px;font-size:23px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--tile);display:grid;place-items:center;flex:none}
 .f{display:block;margin:0 0 12px}
@@ -632,7 +632,7 @@ function openSettings(){
   const go=$('gout');if(go)go.onclick=()=>{const sid=LS.get('gsid','');if(sid)fetch(FN+'/gcalLogout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid})}).catch(()=>{});LS.set('gsid','');LS.set('tok',null);LS.set('was',0);cals=null;try{const a=fbAuth();a&&a.signOut()}catch(e){}closeSheet();setG('none','לא מחובר. האירועים נשמרים בטלפון.','')};
 }
 $('search').onclick=()=>{
-  openSheet('<h2>חיפוש'+X+'</h2><input class="srch" id="q" type="search" placeholder="שם של אירוע" autocomplete="off"><div id="qr"></div>');
+  openSheet('<h2>חיפוש'+X+'</h2><input class="srch" enterkeyhint="search" id="q" type="search" placeholder="שם של אירוע" autocomplete="off"><div id="qr"></div>');
   const q=$('q'),qr=$('qr');
   q.oninput=()=>{const v=q.value.trim().toLowerCase();if(!v){qr.innerHTML='';return}
     const res=evList().filter(e=>(e.title||'').toLowerCase().includes(v)).sort((a,b)=>Math.abs(rdIso(a.start)-TODAY)-Math.abs(rdIso(b.start)-TODAY)).slice(0,40);
@@ -869,6 +869,11 @@ main.addEventListener('click',e=>{
 /* ================= sheets ================= */
 const ov=$('ov'),sh=$('sh');
 const X='<button class="x" data-close aria-label="סגירה"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+/* keyboard: keep sheets above it */
+function kbFit(){const v=window.visualViewport;if(!v)return;const kb=Math.max(0,innerHeight-v.height-v.offsetTop);
+  document.documentElement.style.setProperty('--kb',(kb>60?kb:0)+'px');document.documentElement.style.setProperty('--vvh',innerHeight+'px');
+  const f=document.activeElement;if(kb>60&&f&&sh.contains(f))setTimeout(()=>f.scrollIntoView({block:'center',behavior:'smooth'}),60)}
+if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
 let shT=0;function openSheet(html){clearTimeout(shT);sh.innerHTML=html;sh.scrollTop=0;ov.classList.add('on');const f=sh.querySelector('input,button.pr');f&&setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},50)}
 const closeSheet=()=>{ov.classList.remove('on');clearTimeout(shT);shT=setTimeout(()=>{if(!ov.classList.contains('on'))sh.innerHTML=''},480)};
 ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))closeSheet()});
