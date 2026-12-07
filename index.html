@@ -500,14 +500,13 @@ const rowFor=(open,full)=>open&&!LAND()?ROWC:full;
 const ROWC=54;
 const BIG=()=>document.documentElement.dataset.cell==='big';
 // every letter/digit gets the same width (half the square), so all dates look the same size
-/* big date: Karantina (tall, condensed Hebrew display face), stretched so its ink fills the tile; only short letters set the height, so ל and final letters may be clipped a little */
+/* big date: Karantina (tall, condensed Hebrew display face). Every tile uses the same scale (a two-letter date fills the width), so all letters keep the same stroke weight; single letters sit centred, wide pairs and ל / final letters may be clipped a little */
 const BFONT='700 100px Karantina,Rubik,sans-serif';let BBC={},BA=.45;const _bcx=document.createElement('canvas').getContext('2d');
 function fontWait(){try{document.fonts.load('700 100px Karantina','אבג').then(f=>{if(f&&f.length){BBC={};if(BIG()&&S.view==='month')render()}})}catch(e){}}
-function bigBox(t){const k=t+'|'+BA;if(BBC[k])return BBC[k];_bcx.font=BFONT;_bcx.direction='ltr';_bcx.textAlign='left';
-  const asc=_bcx.measureText('במהטכ').actualBoundingBoxAscent||72,m=_bcx.measureText(t);
-  let x=-(m.actualBoundingBoxLeft||0),w=(m.actualBoundingBoxRight||m.width)+(m.actualBoundingBoxLeft||0)||m.width,h=asc;
-  const r=BA*h/w,MX=1.7;if(r>MX){const nw=BA*h/MX;x-=(nw-w)/2;w=nw}
-  return BBC[k]=[x,-h,w,h].map(v=>+v.toFixed(2)).join(' ')}
+function bigBox(t){if(BBC[t])return BBC[t];_bcx.font=BFONT;_bcx.direction='ltr';_bcx.textAlign='left';
+  const asc=_bcx.measureText('במהטכ').actualBoundingBoxAscent||72,ref=_bcx.measureText('כח'),W=((ref.actualBoundingBoxRight||ref.width)+(ref.actualBoundingBoxLeft||0))*1.04,m=_bcx.measureText(t);
+  const l=-(m.actualBoundingBoxLeft||0),r=m.actualBoundingBoxRight||m.width,x=(l+r)/2-W/2;
+  return BBC[t]=[x,-asc,W,asc].map(v=>+v.toFixed(2)).join(' ')}
 function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="'+bigBox(t)+'" preserveAspectRatio="none" aria-hidden="true"><text x="0" y="0" direction="ltr">'+t+'</text></svg>'}
 function rMonth(){
   const m=monthOf(S.cursor);
