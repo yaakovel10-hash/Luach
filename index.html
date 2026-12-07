@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="לוח שנה">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;600;700;900&display=swap" media="print" onload="this.media='all';window.fontWait&&fontWait()">
 <style>
 /* VOICE: the phone's own calendar - quiet, dark, big numbers, nothing but the month
    IDEA: the Samsung calendar look the user lives in: rounded dark tiles, red Shabbat, blue Friday, white "today" square
@@ -184,7 +184,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .bigd{display:none}
 :root[data-cell=big] .grid .bigd{display:block;position:absolute;inset:3px 3px 2px;width:calc(100% - 6px);height:calc(100% - 5px);pointer-events:none;z-index:0;color:var(--ink);opacity:.17}
 .bigd{overflow:hidden}
-.bigd text{font:700 132px Rubik,system-ui,sans-serif;fill:currentColor;stroke:currentColor;stroke-width:2.5px;stroke-linejoin:round;paint-order:stroke}
+.bigd{direction:ltr}.bigd text{font:700 100px Karantina,Rubik,system-ui,sans-serif;fill:currentColor}
 :root[data-cell=big] .grid .cell.f5 .bigd{color:var(--fri);opacity:.3}
 :root[data-cell=big] .grid .cell.f6 .bigd,:root[data-cell=big] .grid .cell.holi .bigd{color:var(--sat);opacity:.3}
 :root[data-cell=big] .grid .cell.tdy .bigd{color:var(--acc);opacity:.5}
@@ -500,14 +500,22 @@ const rowFor=(open,full)=>open&&!LAND()?ROWC:full;
 const ROWC=54;
 const BIG=()=>document.documentElement.dataset.cell==='big';
 // every letter/digit gets the same width (half the square), so all dates look the same size
-function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><text x="0" y="95" text-anchor="middle" letter-spacing="7" transform="translate(50 0) scale(.76 1)">'+t+'</text></svg>'}
+/* big date: Karantina (tall, condensed Hebrew display face), stretched so its ink fills the tile; only short letters set the height, so ל and final letters may be clipped a little */
+const BFONT='700 100px Karantina,Rubik,sans-serif';let BBC={},BA=.45;const _bcx=document.createElement('canvas').getContext('2d');
+function fontWait(){try{document.fonts.load('700 100px Karantina','אבג').then(f=>{if(f&&f.length){BBC={};if(BIG()&&S.view==='month')render()}})}catch(e){}}
+function bigBox(t){const k=t+'|'+BA;if(BBC[k])return BBC[k];_bcx.font=BFONT;_bcx.direction='ltr';_bcx.textAlign='left';
+  const asc=_bcx.measureText('במהטכ').actualBoundingBoxAscent||72,m=_bcx.measureText(t);
+  let x=-(m.actualBoundingBoxLeft||0),w=(m.actualBoundingBoxRight||m.width)+(m.actualBoundingBoxLeft||0)||m.width,h=asc;
+  const r=BA*h/w,MX=1.7;if(r>MX){const nw=BA*h/MX;x-=(nw-w)/2;w=nw}
+  return BBC[k]=[x,-h,w,h].map(v=>+v.toFixed(2)).join(' ')}
+function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="'+bigBox(t)+'" preserveAspectRatio="none" aria-hidden="true"><text x="0" y="0" direction="ltr">'+t+'</text></svg>'}
 function rMonth(){
   const m=monthOf(S.cursor);
   if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y,x1=ymd(m.s)[1],x2=ymd(m.s+m.n-1)[1];setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1],x1===x2?GMs[x1-1]:GMs[x1-1]+' – '+GMs[x2-1])}
   else{const[y,mo]=ymd(m.s);setTitle(gmN(mo)+(y!==ymd(TODAY)[0]?' '+y:''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1])}
   const st=m.s-dow(m.s),weeks=Math.ceil((dow(m.s)+m.n)/7);
   if(S.open&&!(S.sel>=st&&S.sel<st+weeks*7))S.open=false;
-  const full=fullRowH(weeks),mx=Math.max(1,Math.floor((full-(LAND()?24:40))/(LAND()?18:30)));
+  const full=fullRowH(weeks);BA=Math.round(Math.max(.25,Math.min(2,(main.clientWidth||innerWidth)/7/Math.max(40,full)))*20)/20;const mx=Math.max(1,Math.floor((full-(LAND()?24:40))/(LAND()?18:30)));
   let h='<div class="wk">'+WD2.map((w,i)=>'<span class="f'+i+'">'+w+'</span>').join('')+'</div><div class="grid noanim'+(S.open&&!LAND()?' compact':'')+'" id="grid" style="--rh:'+rowFor(S.open,full)+'px">';
   for(let i=0;i<weeks*7;i++){const rd=st+i;const its=itemsFor(rd);const out=rd<m.s||rd>=m.s+m.n;
     const list=its.length>mx?its.slice(0,mx-1):its;
@@ -1120,7 +1128,7 @@ window.addEventListener('offline',()=>setG('off','אין אינטרנט. מוצ�
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(LS.get('gpend',0))return waitLink();if(hasGoogle()&&Date.now()-G.at>10*60000)syncAll()});
 
 /* ================= start ================= */
-render();
+render();fontWait();
 redirectBack();
 if(LS.get('gpend',0))waitLink();
 setTimeout(checkServer,1500);
