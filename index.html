@@ -126,6 +126,12 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .dph{display:flex;align-items:center;gap:12px;padding:0 8px 12px}
 .dph b{font-size:40px;font-weight:700;line-height:1}
 .dph span{font-size:20px;font-weight:600}
+.dph .zbtn{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;margin-inline-start:4px}
+.zloc{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:0;background:var(--card);color:var(--ink);margin-bottom:10px}
+.zg{background:var(--card);border-radius:18px;padding:12px 16px;margin-bottom:8px}
+.zg b{display:block;font-size:17px;margin-bottom:4px}
+.zr{display:flex;justify-content:space-between;font-size:15.5px;padding:3px 0;color:var(--ink)}
+.zr span{color:var(--mute)}.zr time{font-variant-numeric:tabular-nums;font-weight:600}
 .dph small{margin-inline-start:auto;font-size:14px;color:var(--mute);text-align:end}
 .card{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:start;border:0;background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:8px;color:var(--ink)}
 .card svg.i{color:var(--acc);width:26px;height:26px;margin-top:2px}
@@ -618,8 +624,51 @@ function card(it){return '<button class="card '+it.k+(it.pend?' pend':'')+'" '+(
 function dayPane(rd){
   const its=itemsFor(rd);const big=S.mode==='heb'?gem(hebFromRD(rd).d):String(ymd(rd)[2]);
   const alt=S.mode==='heb'?ymd(rd)[2]+' ב'+GM[ymd(rd)[1]-1]:gem(hebFromRD(rd).d)+' '+hmName(hebFromRD(rd).m,hebFromRD(rd).y);
-  return '<div class="dph"><b>'+big+'</b><span>'+WD2[dow(rd)]+'</span><small>'+esc(alt)+'</small></div>'+(its.length?its.map(card).join(''):'<div class="empty">אין אירועים</div>');
+  return '<div class="dph"><b>'+big+'</b><span>'+WD2[dow(rd)]+'</span><small>'+esc(alt)+'</small><button class="zbtn" data-zrd="'+rd+'" aria-label="זמני היום"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>'+(its.length?its.map(card).join(''):'<div class="empty">אין אירועים</div>');
 }
+// returns minutes after local midnight (Asia/Jerusalem) — offset passed in
+function zSun(y,m,d,lat,lon){
+  const rad=Math.PI/180,JD0=Date.UTC(y,m-1,d)/864e5+2440587.5;
+  function pos(jd){const T=(jd-2451545)/36525,L=(280.46646+T*(36000.76983+T*.0003032))%360,M=357.52911+T*(35999.05029-.0001537*T),e=.016708634-T*(.000042037+.0000001267*T),
+    C=Math.sin(M*rad)*(1.914602-T*(.004817+.000014*T))+Math.sin(2*M*rad)*(.019993-.000101*T)+Math.sin(3*M*rad)*.000289,O=125.04-1934.136*T,lam=L+C-.00569-.00478*Math.sin(O*rad),
+    eps=23+(26+(21.448-T*(46.815+T*(.00059-T*.001813)))/60)/60+.00256*Math.cos(O*rad),dec=Math.asin(Math.sin(eps*rad)*Math.sin(lam*rad)),yv=Math.tan(eps*rad/2)**2,
+    eq=4/rad*(yv*Math.sin(2*L*rad)-2*e*Math.sin(M*rad)+4*e*yv*Math.sin(M*rad)*Math.cos(2*L*rad)-.5*yv*yv*Math.sin(4*L*rad)-1.25*e*e*Math.sin(2*M*rad));return{dec,eq}}
+  const noon=u=>720-4*lon-pos(JD0+u/1440).eq;
+  const at=(alt,rise)=>{let u=noon(720);for(let i=0;i<3;i++){const p=pos(JD0+u/1440),c=(Math.sin(-alt*rad)-Math.sin(lat*rad)*Math.sin(p.dec))/(Math.cos(lat*rad)*Math.cos(p.dec));if(c<-1||c>1)return NaN;const ha=Math.acos(c)/rad;u=720-4*lon-p.eq+(rise?-4*ha:4*ha)}return u};
+  return {noon:()=>{let u=noon(720);return noon(u)},at};
+}
+
+const ZCITY=[['ירושלים',31.778,35.235],['תל אביב',32.0853,34.7818],['חיפה',32.794,34.9896],['באר שבע',31.2518,34.7913],['צפת',32.9646,35.496],['טבריה',32.7959,35.531],['בני ברק',32.0807,34.8338],['פתח תקווה',32.0871,34.8875],['נתניה',32.3215,34.8532],['אשדוד',31.8014,34.6435],['אשקלון',31.6688,34.5743],['מודיעין',31.8981,35.0104],['בית שמש',31.747,34.9881],['רחובות',31.8928,34.8113],['עפולה',32.6078,35.2897],['נהריה',33.0089,35.0981],['קריית שמונה',33.2073,35.5702],['דימונה',31.07,35.0333],['אילת',29.5577,34.9519],['אריאל',32.1065,35.1873]];
+function zLoc(){return LS.get('zloc',null)||{n:'ירושלים',lat:31.778,lon:35.235}}
+function zOff(y,m,d){const t=Date.UTC(y,m-1,d,12),p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',hour:'numeric',hourCycle:'h23'}).format(t);return (+p-12)*60}
+function zFmt(u){if(!isFinite(u))return '—';const s=Math.round(u*60);return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function zHtml(rd){
+  const [y,m,d]=ymd(rd),L=zLoc(),Z=zSun(y,m,d,L.lat,L.lon),o=zOff(y,m,d),T=u=>zFmt(u+o);
+  const r=a=>Z.at(a,1),st=a=>Z.at(a,0),sr=r(.833),ss=st(.833),h=(ss-sr)/12,
+    m72=[sr-72,ss+72],m16=[r(16.1),st(16.1)],H=(p,k)=>p[0]+k*(p[1]-p[0])/12;
+  const G=(t,rows)=>'<div class="zg"><b>'+t+'</b>'+rows.map(([a,u])=>'<div class="zr"><span>'+a+'</span><time>'+T(u)+'</time></div>').join('')+'</div>';
+  const hrs=k=>[['מג״א 16.1°',H(m16,k)],['מג״א 72 דק׳',H(m72,k)],['גר״א',sr+k*h]];
+  const dur=x=>{const s=Math.round(x*60);return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+  const sel='<select class="zloc" id="zloc">'+(L.my?'<option value="my" selected>'+esc(L.n)+'</option>':'')+ZCITY.map(c=>'<option'+(!L.my&&c[0]===L.n?' selected':'')+'>'+c[0]+'</option>').join('')+'<option value="gps">📍 המיקום שלי</option></select>';
+  return sel+G('עלות השחר',[['19.8°',r(19.8)],['16.1°',r(16.1)],['72 דק׳',sr-72]])+G('משיכיר',[['11.5°',r(11.5)],['11°',r(11)],['10.2°',r(10.2)]])+G('נץ החמה',[['',sr]])
+    +G('סוף זמן קריאת שמע',hrs(3))+G('סוף זמן תפילה',hrs(4))+G('חצות',[['',Z.noon()]])
+    +G('מנחה גדולה',[['גר״א',sr+6.5*h],['מג״א 72 דק׳',H(m72,6.5)],['מג״א 16.1°',H(m16,6.5)]])
+    +G('מנחה קטנה',[['גר״א',sr+9.5*h],['מג״א 72 דק׳',H(m72,9.5)],['מג״א 16.1°',H(m16,9.5)]])
+    +G('פלג המנחה',[['גר״א',sr+10.75*h],['מג״א 72 דק׳',H(m72,10.75)],['מג״א 16.1°',H(m16,10.75)]])
+    +G('שקיעת החמה',[['',ss]])+G('צאת הכוכבים',[['6.45°',st(6.45)],['8.5°',st(8.5)],['72 דק׳',ss+72],['16.1°',st(16.1)]])
+    +'<div class="zg"><b>שעה זמנית</b><div class="zr"><span>גר״א</span><time>'+dur(h)+'</time></div><div class="zr"><span>מג״א 72 דק׳</span><time>'+dur((m72[1]-m72[0])/12)+'</time></div><div class="zr"><span>מג״א 16.1°</span><time>'+dur((m16[1]-m16[0])/12)+'</time></div></div>'
+    +'<p class="note">הזמנים מחושבים לפי גובה פני הים. כדאי לבדוק מול לוח מקומי לפני הסתמכות הלכתית.</p>';
+}
+function openZ(rd){
+  const [y,m,d]=ymd(rd);
+  openSheet('<h2>זמני היום · '+gem(hebFromRD(rd).d)+' '+hmName(hebFromRD(rd).m,hebFromRD(rd).y)+X+'</h2><div id="zb">'+zHtml(rd)+'</div>');
+  const bind=()=>{const s=sh.querySelector('#zloc');if(!s)return;s.onchange=()=>{
+    if(s.value==='gps'){if(!navigator.geolocation){alert('אין גישה למיקום');return}
+      navigator.geolocation.getCurrentPosition(p=>{LS.set('zloc',{n:'המיקום שלי',lat:p.coords.latitude,lon:p.coords.longitude,my:1});sh.querySelector('#zb').innerHTML=zHtml(rd);bind()},()=>{alert('לא הצלחתי לקבל מיקום. צריך לאשר גישה למיקום.');sh.querySelector('#zb').innerHTML=zHtml(rd);bind()},{enableHighAccuracy:false,timeout:15000,maximumAge:864e5});return}
+    if(s.value!=='my'){const c=ZCITY.find(c=>c[0]===s.value);LS.set('zloc',{n:c[0],lat:c[1],lon:c[2]})}
+    sh.querySelector('#zb').innerHTML=zHtml(rd);bind()}};bind();
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.zbtn');if(b){e.stopPropagation();openZ(+b.dataset.zrd)}},true);
 const WD2=['יום א׳','יום ב׳','יום ג׳','יום ד׳','יום ה׳','יום ו׳','שבת'];
 function rAgenda(){
   const s=S.cursor;const[y,mo]=ymd(s);
