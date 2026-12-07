@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>לוח שנה</title>
-<script>try{if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old'}catch(e){}</script>
+<script>try{if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst'))==='big')document.documentElement.dataset.cell='big'}catch(e){}</script>
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.json">
@@ -174,6 +174,19 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
   .dr{width:min(48vw,390px)}
   .sh{max-width:620px;max-height:96vh}
 }
+</style>
+<style>
+/* day style "big date": the main date fills the square, faded; the other date small in the top-right corner; events on top */
+:root[data-cell=big] .grid .cell{container-type:size;padding-top:17px}
+:root[data-cell=big] .grid .clip{position:static}
+:root[data-cell=big] .grid .dn{position:absolute;inset:0;margin:0;display:block;pointer-events:none;z-index:0}
+:root[data-cell=big] .grid .dn b{position:absolute;inset:0;display:grid;place-items:center;padding:0;border-radius:0;min-width:0;background:none!important;font-weight:700;line-height:1;font-size:min(62cqh,44cqw);opacity:.2;letter-spacing:-.04em}
+:root[data-cell=big] .grid .cell.tdy .dn b{color:var(--acc)!important;opacity:.55}
+:root[data-cell=big] .grid .dn small{position:absolute;top:3px;right:5px;max-width:calc(100% - 8px);font-size:11.5px;font-weight:600;color:var(--ink);opacity:.75;max-height:none}
+:root[data-cell=big] .grid.compact .dn small{opacity:.75}
+:root[data-cell=big] .grid .cell.tdy .dn small{color:var(--acc);opacity:1}
+:root[data-cell=big] .grid .ch,:root[data-cell=big] .grid .more{position:relative;z-index:1}
+:root[data-cell=big] .grid.compact .cell{padding-top:17px}
 </style>
 <main id="main" aria-live="polite"></main>
 
@@ -622,6 +635,7 @@ $('gear').onclick=()=>{openSettings()};
 function openSettings(){
   closeDrawer();const em=LS.get('email','');
   openSheet('<h2>הגדרות'+X+'</h2>'+
+  '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
   '<div class="f"><span>ערכת צבעים</span><div class="palsw"><button data-pal="sam">סמסונג</button><button data-pal="old">קודמת</button></div></div>'+
   '<label class="ck"><input type="checkbox" data-f="minor" '+(S.f.minor?'checked':'')+'><span>מועדים, צומות וימי זיכרון<small>החגים המרכזיים מוצגים תמיד</small></span></label>'+
   '<label class="ck"><input type="checkbox" data-f="rc" '+(S.f.rc?'checked':'')+'><span>ראשי חודשים</span></label>'+
@@ -632,8 +646,10 @@ function openSettings(){
   '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. אחרי התחברות אחת לגוגל החיבור נשאר קבוע.</p>'+
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
   sh.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;saveUI();render()});
-  const palMark=()=>sh.querySelectorAll('.palsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===(document.documentElement.dataset.pal||'sam'))));palMark();
-  sh.querySelectorAll('.palsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.pal;if(v==='old')document.documentElement.dataset.pal='old';else delete document.documentElement.dataset.pal;LS.set('pal',v);palMark()});
+  const palMark=()=>sh.querySelectorAll('.palsw button[data-pal]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===(document.documentElement.dataset.pal||'sam'))));palMark();
+  const csMark=()=>sh.querySelectorAll('#cellsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cs===(document.documentElement.dataset.cell||'norm'))));csMark();
+  sh.querySelectorAll('#cellsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.cs;if(v==='big')document.documentElement.dataset.cell='big';else delete document.documentElement.dataset.cell;LS.set('cellst',v);csMark();render()});
+  sh.querySelectorAll('.palsw button[data-pal]').forEach(b=>b.onclick=()=>{const v=b.dataset.pal;if(v==='old')document.documentElement.dataset.pal='old';else delete document.documentElement.dataset.pal;LS.set('pal',v);palMark()});
   const gi=$('gin');if(gi)gi.onclick=()=>{closeSheet();syncAll(true)};
   const go=$('gout');if(go)go.onclick=()=>{const sid=LS.get('gsid','');if(sid)fetch(FN+'/gcalLogout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid})}).catch(()=>{});LS.set('gsid','');LS.set('tok',null);LS.set('was',0);cals=null;try{const a=fbAuth();a&&a.signOut()}catch(e){}closeSheet();setG('none','לא מחובר. האירועים נשמרים בטלפון.','')};
 }
