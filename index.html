@@ -101,7 +101,9 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 @keyframes cin{from{opacity:0;transform:translateY(16px) scale(.985)}}
 .cell.f5 .dn b{color:var(--fri)}.cell.f6 .dn b,.cell.holi .dn b{color:var(--sat)}
 .cell.out{--cbg:transparent;--cbs:inset 0 0 0 1px light-dark(#e3e4e8,#1f1f1f)}
-.cell.out .dn{opacity:.28}.cell.out .ch,.cell.out .more{opacity:.3;filter:grayscale(.7)}
+.cell.out .dn{opacity:.18}.cell.out .ch,.cell.out .more{opacity:.2;filter:grayscale(1)}
+.grid .cell.out .dn b,.grid .cell.out .dn small{color:var(--ink)!important;background:none!important}
+:root[data-cell=big] .grid .cell.out .bigd{opacity:.07!important;color:var(--ink)!important}
 .cell.tdy .dn b{background:var(--ink);color:var(--bg)}
 .cell.sel{--cbg:var(--sel);--cbs:inset 0 0 0 2px var(--selb)}
 .cell.insel{--cbg:light-dark(#d9dbe0,#3a3a3a);--cbs:none}
