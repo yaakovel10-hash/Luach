@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>לוח שנה</title>
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -21,7 +21,7 @@
    PICTURE: the month grid filling the screen; a tapped day folds the grid and lays its events out as cards
    COLOUR and TYPE: black ground, charcoal tiles, one sky-blue for events, red for Shabbat and holidays; the phone's system font
    LAYOUT: menu + month name on the right, search + today on the left, grid, floating "add" pill at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--tile:light-dark(#f1f2f4,#171717);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#80838a,#8c8c8c);--line:light-dark(#e2e3e7,#2b2b2b);--sat:light-dark(#e0464b,#ff6a6a);--fri:light-dark(#2f6fd8,#4d8fe6);--acc:light-dark(#2a7cc0,#3c97dd);--chip:light-dark(#2f80c2,#1d6ea6);--holc:light-dark(#d4465a,#a8323f);--bdc:light-dark(#c27a17,#93600f);--sel:light-dark(#e6f0fa,#071824);--selb:light-dark(#9db4ca,#5e6b75);--card:light-dark(#ecf3fa,#0a1925);--panel:light-dark(#f4f4f6,#2a2a2a);--act:light-dark(#e2e3e8,#3d3d3d);--sheet:light-dark(#fff,#1d1d1d);--soft:var(--tile);--evbg:var(--sel);--hol:var(--sat);--bd:light-dark(#b06d10,#e7a948)}
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfc,#000);--tile:light-dark(#f0f0f2,#141414);--ink:light-dark(#111,#fdfdff);--mute:light-dark(#76777c,#98999e);--line:light-dark(#e1e2e6,#2a2a2a);--sat:light-dark(#e8473f,#fc6c64);--fri:light-dark(#1a64c3,#3b84d9);--acc:light-dark(#0381fe,#19a9f0);--chip:light-dark(#2f86cc,#1170a0);--holc:light-dark(#d44452,#a9303f);--bdc:light-dark(#c27a17,#93600f);--sel:light-dark(#e3effa,#061a25);--selb:light-dark(#8fb4d6,#246990);--card:light-dark(#e9f2fa,#061a25);--panel:light-dark(#f2f2f4,#2f2f2f);--act:light-dark(#e1e1e5,#434343);--sheet:light-dark(#fff,#1e1e1e);--pillbg:light-dark(#efeff1,#1e1e1e);--soft:var(--tile);--evbg:var(--sel);--hol:var(--sat);--bd:light-dark(#b06d10,#e7a948)}
 :root{--ease:cubic-bezier(.32,.72,0,1);--ease-in:cubic-bezier(.4,0,.9,.6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -98,7 +98,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .dp.swap .card:nth-of-type(1){animation-delay:.03s}.dp.swap .card:nth-of-type(2){animation-delay:.07s}.dp.swap .card:nth-of-type(3){animation-delay:.11s}.dp.swap .card:nth-of-type(n+4){animation-delay:.15s}
 @keyframes cin{from{opacity:0;transform:translateY(16px) scale(.985)}}
 .cell.f5 .dn b{color:var(--fri)}.cell.f6 .dn b,.cell.holi .dn b{color:var(--sat)}
-.cell.out{--cbg:transparent;--cbs:inset 0 0 0 1px light-dark(#e3e4e8,#222)}
+.cell.out{--cbg:transparent;--cbs:inset 0 0 0 1px light-dark(#e3e4e8,#1f1f1f)}
 .cell.out .dn{opacity:.28}.cell.out .ch,.cell.out .more{opacity:.3;filter:grayscale(.7)}
 .cell.tdy .dn b{background:var(--ink);color:var(--bg)}
 .cell.sel{--cbg:var(--sel);--cbs:inset 0 0 0 2px var(--selb)}
@@ -176,7 +176,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 <main id="main" aria-live="polite"></main>
 
 <style>
-.pill{position:fixed;z-index:6;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(80vw,340px);height:58px;border-radius:29px;border:0;background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 18px;font-size:19px;box-shadow:0 4px 18px #0005}
+.pill{position:fixed;z-index:6;--panel:var(--pillbg);bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(80vw,340px);height:58px;border-radius:29px;border:0;background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 18px;font-size:19px;box-shadow:0 4px 18px #0005}
 .pill svg.i{width:30px;height:30px;stroke-width:1.6}
 .ov{position:fixed;inset:0;bottom:var(--kb,0px);transition-property:opacity,bottom;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
 .ov.on{opacity:1;pointer-events:auto}
@@ -237,7 +237,7 @@ body.selmode .spanb{top:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
 .dov.on .dr{transform:none}
 .drt{display:flex;justify-content:flex-end;padding:4px 6px 10px}
 .drt .ib{color:var(--mute)}
-.dv{border:0;border-top:2px dotted light-dark(#d2d4d9,#4d4d4d);margin:8px 6px}
+.dv{border:0;border-top:2px dotted light-dark(#cfd0d5,#5a5a5a);margin:8px 6px}
 .mi{display:flex;align-items:center;gap:20px;width:100%;min-height:64px;border:0;background:none;border-radius:16px;padding:8px 18px;text-align:start;font-size:20px;color:var(--ink)}
 .mi svg.i{width:30px;height:30px;stroke-width:1.6}
 .mi.on{background:var(--act);font-weight:700}
