@@ -183,7 +183,8 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 :root[data-cell=big] .grid .dn b{display:none}
 .bigd{display:none}
 :root[data-cell=big] .grid .bigd{display:block;position:absolute;inset:3px 3px 2px;width:calc(100% - 6px);height:calc(100% - 5px);pointer-events:none;z-index:0;color:var(--ink);opacity:.17}
-.bigd text{font:900 132px Rubik,system-ui,sans-serif;fill:currentColor;stroke:currentColor;stroke-width:7px;stroke-linejoin:round;paint-order:stroke}
+.bigd{overflow:hidden}
+.bigd text{font:700 132px Rubik,system-ui,sans-serif;fill:currentColor;stroke:currentColor;stroke-width:2.5px;stroke-linejoin:round;paint-order:stroke}
 :root[data-cell=big] .grid .cell.f5 .bigd{color:var(--fri);opacity:.3}
 :root[data-cell=big] .grid .cell.f6 .bigd,:root[data-cell=big] .grid .cell.holi .bigd{color:var(--sat);opacity:.3}
 :root[data-cell=big] .grid .cell.tdy .bigd{color:var(--acc);opacity:.5}
@@ -499,7 +500,7 @@ const rowFor=(open,full)=>open&&!LAND()?ROWC:full;
 const ROWC=54;
 const BIG=()=>document.documentElement.dataset.cell==='big';
 // every letter/digit gets the same width (half the square), so all dates look the same size
-function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><text x="50" y="95" text-anchor="middle" textLength="'+(47*t.length)+'" lengthAdjust="spacingAndGlyphs">'+t+'</text></svg>'}
+function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><text x="50" y="95" text-anchor="middle" textLength="'+(62*t.length+7*(t.length-1))+'" lengthAdjust="spacingAndGlyphs">'+t+'</text></svg>'}
 function rMonth(){
   const m=monthOf(S.cursor);
   if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y,x1=ymd(m.s)[1],x2=ymd(m.s+m.n-1)[1];setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1],x1===x2?GMs[x1-1]:GMs[x1-1]+' – '+GMs[x2-1])}
