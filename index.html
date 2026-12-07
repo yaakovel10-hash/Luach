@@ -506,7 +506,7 @@ function render(){
   ({day:rDay,week:rWeek,month:rMonth,year:rYear,agenda:rAgenda})[S.view]();
   applyRange();fitSub();
   {let t='';if(S.view==='month'||S.view==='week'){const r=S.view==='month'?monthOf(S.cursor).s:S.cursor-dow(S.cursor)+3;const mo=ymd(r)[1],ns=LS.get('mwmst','num');t=S.mode==='heb'?hmName(hebFromRD(r).m,hebFromRD(r).y).replace(/[׳״]/g,''):ns==='roman'?ROMAN[mo-1]:String(mo)}
-   const w=$('mwm');if(w.dataset.t!==t){w.dataset.t=t;const ch=[...t],n=ch.length;w.innerHTML=t?'<svg viewBox="0 0 100 '+(n*80)+'" preserveAspectRatio="xMidYMid meet"><text text-anchor="middle" direction="ltr" font-size="'+(n>3?78:92)+'">'+ch.map((c,i)=>'<tspan x="50" y="'+(i*80+72)+'">'+esc(c)+'</tspan>').join('')+'</text></svg>':''}}
+   const w=$('mwm');if(w.dataset.t!==t){w.dataset.t=t;const ch=[...t],n=ch.length,rom=/^[IVX]+$/.test(t),fs=n>3?78:92,st=rom?Math.round(fs*.7):80,top=rom?st:72;w.innerHTML=t?'<svg viewBox="0 0 100 '+(n*st+(rom?2:0))+'" preserveAspectRatio="xMidYMid meet"><text text-anchor="middle" direction="ltr" font-size="'+fs+'"'+(rom?' style="font-family:Georgia,\'Times New Roman\',\'Noto Serif\',serif;font-weight:700"':'')+'>'+ch.map((c,i)=>'<tspan x="50" y="'+(i*st+top)+'">'+esc(c)+'</tspan>').join('')+'</text></svg>':''}}
   if(lastView!==S.view){if(lastView){main.classList.remove('vin');void main.offsetWidth;main.classList.add('vin')}lastView=S.view}
   updatePill();
   renderStat();
