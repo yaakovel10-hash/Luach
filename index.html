@@ -508,7 +508,7 @@ function rMonth(){
   let h='<div class="wk">'+WD2.map((w,i)=>'<span class="f'+i+'">'+w+'</span>').join('')+'</div><div class="grid noanim'+(S.open&&!LAND()?' compact':'')+'" id="grid" style="--rh:'+rowFor(S.open,full)+'px">';
   for(let i=0;i<weeks*7;i++){const rd=st+i;const its=itemsFor(rd);const out=rd<m.s||rd>=m.s+m.n;
     const list=its.length>mx?its.slice(0,mx-1):its;
-    h+='<div class="cell f'+dow(rd)+(out?' out':'')+(rd===TODAY?' tdy':'')+(S.open&&rd===S.sel?' sel':'')+(its.some(x=>x.k==='hol')?' holi':'')+'" data-rd="'+rd+'"><i class="bg"></i>'+(BIG()?'<svg class="bigd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><text x="50" y="95" text-anchor="middle" textLength="94" lengthAdjust="spacingAndGlyphs">'+prim(rd)+'</text></svg>':'')+'<div class="clip"><div class="dn"><b>'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div>'+
+    h+='<div class="cell f'+dow(rd)+(out?' out':'')+(rd===TODAY?' tdy':'')+(S.open&&rd===S.sel?' sel':'')+(its.some(x=>x.k==='hol')?' holi':'')+'" data-rd="'+rd+'"><i class="bg"></i>'+(BIG()?'<svg class="bigd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><text x="50" y="95" text-anchor="middle" textLength="94" lengthAdjust="spacingAndGlyphs">'+prim(rd).replace(/[׳״'"]/g,'')+'</text></svg>':'')+'<div class="clip"><div class="dn"><b>'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div>'+
     list.map(it=>'<div class="'+chipCls(it)+(it.e?' uev':'')+'">'+esc(shortName(it))+'</div>').join('')+(its.length>mx?'<div class="more">+'+(its.length-list.length)+'</div>':'')+'</div></div>'}
   h+='</div><section class="dp'+(S.open?'':' hide')+'" id="dp"'+(S.open?'':' style="display:none"')+'>'+(S.open?dayPane(S.sel):'')+'</section>';
   main.innerHTML=h;
