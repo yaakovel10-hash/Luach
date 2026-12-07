@@ -275,6 +275,9 @@ body.selmode .spanb{top:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
 .sw{width:46px;height:28px;border-radius:14px;background:light-dark(#c9cbd1,#5b5b5b);position:relative;flex:none;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0004}
 .mi[aria-checked=true] .sw{background:var(--acc)}.mi[aria-checked=true] .sw::after{transform:translateX(-18px)}
+.drh{font-size:14px;color:var(--mute);padding:6px 18px 2px}
+.mi.fsw{min-height:52px;font-size:18px}
+.fdot{width:12px;height:12px;border-radius:50%;flex:none;margin:0 9px}
 .mi .gdot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
 .gdot.ok{background:#2fae66}.gdot.off{background:#d99a1b}.gdot.err{background:var(--sat)}
 </style>
@@ -288,6 +291,9 @@ body.selmode .spanb{top:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
     <button class="mi" data-v="day"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4"/></svg><span class="tx">יום</span></button>
     <button class="mi" data-v="agenda"><svg class="i" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2"/></svg><span class="tx">לוח זמנים</span></button>
   </div>
+  <hr class="dv">
+  <div class="drh">מה להציג</div>
+  <button class="mi fsw" data-f="hol" role="switch" aria-checked="true"><span class="fdot" style="background:var(--sat)"></span><span class="tx">חגים</span><span class="sw"></span></button><button class="mi fsw" data-f="minor" role="switch" aria-checked="true"><span class="fdot" style="background:var(--sat)"></span><span class="tx">מועדים וימי זיכרון</span><span class="sw"></span></button><button class="mi fsw" data-f="fast" role="switch" aria-checked="true"><span class="fdot" style="background:var(--mute)"></span><span class="tx">צומות</span><span class="sw"></span></button><button class="mi fsw" data-f="rc" role="switch" aria-checked="true"><span class="fdot" style="background:var(--mute)"></span><span class="tx">ראשי חודשים</span><span class="sw"></span></button><button class="mi fsw" data-f="bday" role="switch" aria-checked="true"><span class="fdot" style="background:var(--bd)"></span><span class="tx">ימי הולדת</span><span class="sw"></span></button><button class="mi fsw" data-f="ev" role="switch" aria-checked="true"><span class="fdot" style="background:var(--acc)"></span><span class="tx">האירועים שלי</span><span class="sw"></span></button>
   <hr class="dv">
   <button class="mi" id="hebsw" role="switch" aria-checked="false"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><text x="12" y="16.6" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none">א</text></svg><span class="tx">תאריך עברי</span><span class="sw"></span></button>
   <button class="mi" id="gacc"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M6.5 18.2c1.3-2.2 3.2-3.2 5.5-3.2s4.2 1 5.5 3.2"/></svg><span class="tx">יומן גוגל<small id="stat">לא מחובר</small></span><span class="gdot" id="gdot"></span></button>
@@ -399,8 +405,9 @@ function evIndex(){
 function evList(){return evIndex().list}
 function itemsFor(rd){
   const out=[];
-  for(const h of holOn(rd)){if(h.k==='rc'&&!S.f.rc)continue;if(h.k!=='hol'&&h.k!=='rc'&&!S.f.minor)continue;out.push({k:h.k,t:h.n,o:0})}
-  const X=evIndex();for(const e of (X.day.get(rd)||[]).concat(X.rec)){if(!sameAnniv(e,rd))continue;if(e.type==='bday'&&!S.f.bday)continue;
+  const F=k=>S.f[k]!==false;
+  for(const h of holOn(rd)){if(!F(h.k))continue;out.push({k:h.k,t:h.n,o:0})}
+  const X=evIndex();for(const e of (X.day.get(rd)||[]).concat(X.rec)){if(!sameAnniv(e,rd))continue;if(e.type==='bday'?!F('bday'):!F('ev'))continue;
     out.push({k:e.type==='bday'?'bday':'ev',t:e.title,e,tm:e.allDay?'':e.t1,o:e.type==='bday'?1:(e.allDay?2:3),pend:!!e.pending})}
   return out.sort((a,b)=>a.o-b.o||(a.tm||'').localeCompare(b.tm||''));
 }
@@ -641,6 +648,8 @@ $('today').onclick=()=>{S.cursor=S.sel=TODAY;if(S.view==='month')S.open=true;ren
 $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;S.cursor=S.view==='agenda'?TODAY:S.sel;saveUI();closeDrawer();render();window.scrollTo(0,0)};
 function flipMode(){S.mode=S.mode==='heb'?'greg':'heb';saveUI();render();main.classList.remove('vin');void main.offsetWidth;main.classList.add('vin')}
 $('hebsw').onclick=flipMode;
+const fMark=()=>document.querySelectorAll('#dr .fsw').forEach(b=>b.setAttribute('aria-checked',String(S.f[b.dataset.f]!==false)));fMark();
+document.querySelectorAll('#dr .fsw').forEach(b=>b.onclick=()=>{const k=b.dataset.f;S.f[k]=S.f[k]===false;saveUI();fMark();render()});
 $('sub').onclick=e=>{const b=e.target.closest('.subp');if(!b)return;
   if(b.dataset.rd==null||S.view!=='month')return flipMode();
   const rd=+b.dataset.rd;S.mode=S.mode==='heb'?'greg':'heb';const m=monthOf(rd);
@@ -661,9 +670,6 @@ function openSettings(){
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
   '<div class="f"><span>כיתוב האירועים</span><div class="palsw" id="chipsw"><button data-ch="side">פס בצד</button><button data-ch="fill">פס צבעוני</button></div></div>'+
   '<div class="f"><span>ערכת צבעים</span><div class="palsw"><button data-pal="sam">סמסונג</button><button data-pal="old">קודמת</button></div></div>'+
-  '<label class="ck"><input type="checkbox" data-f="minor" '+(S.f.minor?'checked':'')+'><span>מועדים, צומות וימי זיכרון<small>החגים המרכזיים מוצגים תמיד</small></span></label>'+
-  '<label class="ck"><input type="checkbox" data-f="rc" '+(S.f.rc?'checked':'')+'><span>ראשי חודשים</span></label>'+
-  '<label class="ck"><input type="checkbox" data-f="bday" '+(S.f.bday?'checked':'')+'><span>ימי הולדת</span></label>'+
   '<p class="note"><b>יומן גוגל:</b> '+esc(G.msg||'')+(em?'<br>חשבון: '+esc(em):'')+(G.at?'<br>סנכרון אחרון: '+esc(new Date(G.at).toLocaleString('he-IL')):'')+'</p>'+
   (hasGoogle()?'<button class="sec" id="gout">התנתקות מגוגל</button>':'<button class="pr" id="gin">התחברות לגוגל</button>')+
   '<p class="note">החלקה ימינה ושמאלה על הלוח עוברת חודש. לחיצה על יום מציגה את האירועים שלו, ולחיצה נוספת סוגרת. לחיצה ארוכה וגרירה על כמה ימים מוסיפה אירוע לכולם.</p>'+
