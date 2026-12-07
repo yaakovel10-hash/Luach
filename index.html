@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>לוח שנה</title>
-<script>try{if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst'))==='big')document.documentElement.dataset.cell='big'}catch(e){}</script>
+<script>try{if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst'))==='big')document.documentElement.dataset.cell='big';if(JSON.parse(localStorage.getItem('luach.chipst')||'"side"')==='side')document.documentElement.dataset.chip='side'}catch(e){}</script>
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.json">
@@ -192,6 +192,14 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 :root[data-cell=big] .grid .cell.tdy .dn small{color:var(--acc);opacity:1}
 :root[data-cell=big] .grid .ch,:root[data-cell=big] .grid .more{position:relative;z-index:1}
 :root[data-cell=big] .grid.compact .cell{padding-top:17px}
+</style>
+<style>
+/* event label style "side bar": thin coloured bar on the right, light text on a faint band */
+:root[data-chip=side] .grid .ch{background:light-dark(#0000000d,#ffffff14);color:var(--ink);border-radius:0;border-right:3px solid var(--chip);padding:1px 4px 1px 2px;text-align:right;font-weight:600;outline:0}
+:root[data-chip=side] .grid .ch.hol,:root[data-chip=side] .grid .ch.minor{border-right-color:var(--sat)}
+:root[data-chip=side] .grid .ch.bday{border-right-color:var(--bd)}
+:root[data-chip=side] .grid .ch.fast,:root[data-chip=side] .grid .ch.rc{border-right-color:var(--mute);color:var(--mute)}
+:root[data-chip=side] .grid .ch.pend{border-right-style:dashed}
 </style>
 <main id="main" aria-live="polite"></main>
 
@@ -651,6 +659,7 @@ function openSettings(){
   closeDrawer();const em=LS.get('email','');
   openSheet('<h2>הגדרות'+X+'</h2>'+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
+  '<div class="f"><span>כיתוב האירועים</span><div class="palsw" id="chipsw"><button data-ch="side">פס בצד</button><button data-ch="fill">פס צבעוני</button></div></div>'+
   '<div class="f"><span>ערכת צבעים</span><div class="palsw"><button data-pal="sam">סמסונג</button><button data-pal="old">קודמת</button></div></div>'+
   '<label class="ck"><input type="checkbox" data-f="minor" '+(S.f.minor?'checked':'')+'><span>מועדים, צומות וימי זיכרון<small>החגים המרכזיים מוצגים תמיד</small></span></label>'+
   '<label class="ck"><input type="checkbox" data-f="rc" '+(S.f.rc?'checked':'')+'><span>ראשי חודשים</span></label>'+
@@ -662,6 +671,8 @@ function openSettings(){
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
   sh.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;saveUI();render()});
   const palMark=()=>sh.querySelectorAll('.palsw button[data-pal]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===(document.documentElement.dataset.pal||'sam'))));palMark();
+  const chMark=()=>sh.querySelectorAll('#chipsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ch===(document.documentElement.dataset.chip||'fill'))));chMark();
+  sh.querySelectorAll('#chipsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.ch;if(v==='side')document.documentElement.dataset.chip='side';else delete document.documentElement.dataset.chip;LS.set('chipst',v);chMark()});
   const csMark=()=>sh.querySelectorAll('#cellsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cs===(document.documentElement.dataset.cell||'norm'))));csMark();
   sh.querySelectorAll('#cellsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.cs;if(v==='big')document.documentElement.dataset.cell='big';else delete document.documentElement.dataset.cell;LS.set('cellst',v);csMark();render()});
   sh.querySelectorAll('.palsw button[data-pal]').forEach(b=>b.onclick=()=>{const v=b.dataset.pal;if(v==='old')document.documentElement.dataset.pal='old';else delete document.documentElement.dataset.pal;LS.set('pal',v);palMark()});
