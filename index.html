@@ -180,8 +180,13 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 :root[data-cell=big] .grid .cell{container-type:size;padding-top:17px}
 :root[data-cell=big] .grid .clip{position:static}
 :root[data-cell=big] .grid .dn{position:absolute;inset:0;margin:0;display:block;pointer-events:none;z-index:0}
-:root[data-cell=big] .grid .dn b{position:absolute;inset:0;display:grid;place-items:center;padding:0;border-radius:0;min-width:0;background:none!important;font-weight:700;line-height:1;font-size:min(62cqh,44cqw);opacity:.2;letter-spacing:-.04em}
-:root[data-cell=big] .grid .cell.tdy .dn b{color:var(--acc)!important;opacity:.55}
+:root[data-cell=big] .grid .dn b{display:none}
+.bigd{display:none}
+:root[data-cell=big] .grid .bigd{display:block;position:absolute;inset:3px 3px 2px;width:calc(100% - 6px);height:calc(100% - 5px);pointer-events:none;z-index:0;color:var(--ink);opacity:.17}
+.bigd text{font:800 132px Rubik,system-ui,sans-serif;fill:currentColor}
+:root[data-cell=big] .grid .cell.f5 .bigd{color:var(--fri);opacity:.3}
+:root[data-cell=big] .grid .cell.f6 .bigd,:root[data-cell=big] .grid .cell.holi .bigd{color:var(--sat);opacity:.3}
+:root[data-cell=big] .grid .cell.tdy .bigd{color:var(--acc);opacity:.5}
 :root[data-cell=big] .grid .dn small{position:absolute;top:3px;right:5px;max-width:calc(100% - 8px);font-size:11.5px;font-weight:600;color:var(--ink);opacity:.75;max-height:none}
 :root[data-cell=big] .grid.compact .dn small{opacity:.75}
 :root[data-cell=big] .grid .cell.tdy .dn small{color:var(--acc);opacity:1}
@@ -492,6 +497,7 @@ const LAND=()=>innerWidth>innerHeight&&innerHeight<620;
 function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClientRect().bottom;const vh=window.visualViewport?visualViewport.height:innerHeight;const land=LAND();return Math.max(land?34:64,Math.floor((vh-hb-(land?34:40)-(land?14:96)-(weeks-1)*4)/weeks))}
 const rowFor=(open,full)=>open&&!LAND()?ROWC:full;
 const ROWC=54;
+const BIG=()=>document.documentElement.dataset.cell==='big';
 function rMonth(){
   const m=monthOf(S.cursor);
   if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y,x1=ymd(m.s)[1],x2=ymd(m.s+m.n-1)[1];setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1],x1===x2?GMs[x1-1]:GMs[x1-1]+' – '+GMs[x2-1])}
@@ -502,7 +508,7 @@ function rMonth(){
   let h='<div class="wk">'+WD2.map((w,i)=>'<span class="f'+i+'">'+w+'</span>').join('')+'</div><div class="grid noanim'+(S.open&&!LAND()?' compact':'')+'" id="grid" style="--rh:'+rowFor(S.open,full)+'px">';
   for(let i=0;i<weeks*7;i++){const rd=st+i;const its=itemsFor(rd);const out=rd<m.s||rd>=m.s+m.n;
     const list=its.length>mx?its.slice(0,mx-1):its;
-    h+='<div class="cell f'+dow(rd)+(out?' out':'')+(rd===TODAY?' tdy':'')+(S.open&&rd===S.sel?' sel':'')+(its.some(x=>x.k==='hol')?' holi':'')+'" data-rd="'+rd+'"><i class="bg"></i><div class="clip"><div class="dn"><b>'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div>'+
+    h+='<div class="cell f'+dow(rd)+(out?' out':'')+(rd===TODAY?' tdy':'')+(S.open&&rd===S.sel?' sel':'')+(its.some(x=>x.k==='hol')?' holi':'')+'" data-rd="'+rd+'"><i class="bg"></i>'+(BIG()?'<svg class="bigd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><text x="50" y="95" text-anchor="middle" textLength="94" lengthAdjust="spacingAndGlyphs">'+prim(rd)+'</text></svg>':'')+'<div class="clip"><div class="dn"><b>'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div>'+
     list.map(it=>'<div class="'+chipCls(it)+(it.e?' uev':'')+'">'+esc(shortName(it))+'</div>').join('')+(its.length>mx?'<div class="more">+'+(its.length-list.length)+'</div>':'')+'</div></div>'}
   h+='</div><section class="dp'+(S.open?'':' hide')+'" id="dp"'+(S.open?'':' style="display:none"')+'>'+(S.open?dayPane(S.sel):'')+'</section>';
   main.innerHTML=h;
