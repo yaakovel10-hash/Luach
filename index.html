@@ -517,11 +517,12 @@ const BIG=()=>document.documentElement.dataset.cell==='big';
 /* big date: Frank Ruhl Libre Black (book-style Hebrew serif). Every tile uses the same scale (a two-letter date fills the width), so all letters keep the same stroke weight; single letters sit centred, wide pairs and ל / final letters may be clipped a little */
 const BFONT='900 100px "Frank Ruhl Libre",Rubik,sans-serif';let BBC={},BA=.45;const _bcx=document.createElement('canvas').getContext('2d');
 function fontWait(){try{document.fonts.load('900 100px "Frank Ruhl Libre"','אבג').then(f=>{if(f&&f.length){BBC={};if(BIG()&&S.view==='month')render()}})}catch(e){}}
-function bigBox(t){if(BBC[t])return BBC[t];_bcx.font=BFONT;_bcx.direction='ltr';_bcx.textAlign='left';
-  const asc=_bcx.measureText('במהטכ').actualBoundingBoxAscent||72,ref=_bcx.measureText('כח'),W=((ref.actualBoundingBoxRight||ref.width)+(ref.actualBoundingBoxLeft||0))*1.04,m=_bcx.measureText(t);
-  const l=-(m.actualBoundingBoxLeft||0),r=m.actualBoundingBoxRight||m.width,x=(l+r)/2-W/2;
-  return BBC[t]=[x,-asc,W,asc].map(v=>+v.toFixed(2)).join(' ')}
-function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="'+bigBox(t)+'" preserveAspectRatio="none" aria-hidden="true"><text x="0" y="0" direction="ltr">'+t+'</text></svg>'}
+function bigBox(t){const isD=/^\d+$/.test(t),key=(isD?'d':'h')+t;if(BBC[key])return BBC[key];_bcx.font=BFONT;_bcx.direction='ltr';_bcx.textAlign='center';
+  // height = tallest letter of this kind; width = widest pair of this kind, so every square uses the same scale and nothing is cut
+  const refH=_bcx.measureText(isD?'0123456789':'במהטכ'),asc=refH.actualBoundingBoxAscent||72,desc=Math.max(0,isD?(refH.actualBoundingBoxDescent||0):0);
+  const ref=_bcx.measureText(isD?'28':'כח'),W=((ref.actualBoundingBoxRight||ref.width/2)+(ref.actualBoundingBoxLeft||ref.width/2))*1.08;
+  return BBC[key]=[-W/2,-asc,W,asc+desc].map(v=>+v.toFixed(2)).join(' ')}
+function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="'+bigBox(t)+'" preserveAspectRatio="none" aria-hidden="true"><text x="0" y="0" text-anchor="middle" direction="ltr">'+t+'</text></svg>'}
 function rMonth(){
   const m=monthOf(S.cursor);
   if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y,x1=ymd(m.s)[1],x2=ymd(m.s+m.n-1)[1];setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1],x1===x2?GMs[x1-1]:GMs[x1-1]+' – '+GMs[x2-1])}
