@@ -1,10 +1,11 @@
 // לוח שנה – שומר את האפליקציה בטלפון כדי שתיפתח מיד, גם בלי אינטרנט.
 // האירועים עצמם נשמרים בזיכרון של הדפדפן (localStorage), לא כאן.
-const CACHE = "luach-v17";
+const CACHE = "luach-v18";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js",
   "https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@900&family=Rubik:wght@400;500;600;700;900&display=swap",
 ];
 const CACHEABLE = ["https://www.gstatic.com/firebasejs/", "https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
@@ -59,4 +60,61 @@ self.addEventListener("fetch", e => {
       return hit || net;
     }));
   }
+});
+
+// ---------- התראת התאריך העברי: סמל קטן בשורה העליונה, מתחלף בשקיעה ----------
+const HD_GEM = n => { const L = [[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']]; let s = ''; n %= 1000;
+  while (n > 0) { if (n === 15) { s += 'טו'; break } if (n === 16) { s += 'טז'; break } for (const [v, c] of L) if (n >= v) { s += c; n -= v; break } } return s; };
+const HD_Q = s => s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳';
+// שעת השקיעה בירושלים (בדקות UTC), לפי נוסחת NOAA המקוצרת
+function hdSunsetUTC(d) {
+  const lat = 31.778, lon = 35.235, rad = Math.PI / 180;
+  const N = Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5);
+  const g = 2 * Math.PI / 365 * (N - 1);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(dec)) - Math.tan(lat * rad) * Math.tan(dec)) / rad;
+  return 720 - 4 * (lon - ha) - eq;
+}
+function hdNow(now = new Date()) {
+  const min = now.getUTCHours() * 60 + now.getUTCMinutes(), night = min >= hdSunsetUTC(now);
+  const day = night ? new Date(now.getTime() + 864e5) : now;
+  const d = +new Intl.DateTimeFormat('en-u-ca-hebrew', { timeZone: 'Asia/Jerusalem', day: 'numeric' }).format(day).replace(/\D/g, '');
+  const y = +(new Intl.DateTimeFormat('en-u-ca-hebrew', { timeZone: 'Asia/Jerusalem', year: 'numeric' }).formatToParts(day).find(p => p.type === 'year') || {}).value;
+  const m = new Intl.DateTimeFormat('he-u-ca-hebrew', { timeZone: 'Asia/Jerusalem', month: 'long' }).format(day);
+  const W = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  const wd = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(day) + 'T12:00Z').getUTCDay();
+  const dn = HD_GEM(d);
+  return { short: dn, title: HD_Q(dn) + ' ' + m + ' ' + HD_Q(HD_GEM(y)), sub: night ? 'ליל ' + W[wd] : (wd === 6 ? 'שבת' : 'יום ' + W[wd]), key: dn + m + y };
+}
+async function hdBadge(t) {
+  const S = 96, c = new OffscreenCanvas(S, S), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  let f = 84; x.font = '900 ' + f + 'px sans-serif'; while (x.measureText(t).width > S - 2 && f > 30) { f -= 2; x.font = '900 ' + f + 'px sans-serif'; }
+  x.fillText(t, S / 2, S / 2 + 4);
+  const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); let s = '';
+  for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
+  return 'data:image/png;base64,' + btoa(s);
+}
+async function hdShow(force) {
+  const h = hdNow(), old = (await self.registration.getNotifications({ tag: 'hebdate' }))[0];
+  if (!force && old && old.data && old.data.key === h.key + h.sub) return;
+  let badge; try { badge = await hdBadge(h.short); } catch (_) { badge = './icon-192.png'; }
+  await self.registration.showNotification(h.title, { tag: 'hebdate', body: h.sub, badge, icon: './icon-192.png', silent: true, renotify: false, requireInteraction: true, data: { key: h.key + h.sub, hd: 1 } });
+}
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  const t = (d.data && d.data.t) || d.t;
+  if (t === 'hdoff') return;
+  e.waitUntil(hdShow(true));
+});
+self.addEventListener('periodicsync', e => { if (e.tag === 'hebdate') e.waitUntil(hdShow(false)); });
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'hdshow') e.waitUntil(hdShow(true));
+  if (e.data && e.data.type === 'hdhide') e.waitUntil(self.registration.getNotifications({ tag: 'hebdate' }).then(a => a.forEach(n => n.close())));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  if (e.notification.data && e.notification.data.hd) e.waitUntil(hdShow(true)); // לחיצה פותחת את הלוח, וההתראה נשארת
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(a => a.length ? a[0].focus() : self.clients.openWindow('./')));
 });

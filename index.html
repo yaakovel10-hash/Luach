@@ -695,6 +695,7 @@ $('gear').onclick=()=>{openSettings()};
 function openSettings(){
   closeDrawer();const em=LS.get('email','');
   openSheet('<h2>הגדרות'+X+'</h2>'+
+  '<div class="f"><span>התראה עם התאריך העברי</span><div class="palsw" id="hdsw"><button data-h="1">מוצגת</button><button data-h="0">כבויה</button></div></div>'+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
   '<div class="f"><span>כיתוב האירועים</span><div class="palsw" id="chipsw"><button data-ch="side">פס בצד</button><button data-ch="fill">פס צבעוני</button></div></div>'+
   '<div class="f"><span>החודש ברקע (לוח לועזי)</span><div class="palsw" id="mwst"><button data-n="num">12 מספרים</button><button data-n="roman">XII רומיות</button></div></div>'+
@@ -706,6 +707,8 @@ function openSettings(){
   '<p class="note">החלקה ימינה ושמאלה על הלוח עוברת חודש. לחיצה על יום מציגה את האירועים שלו, ולחיצה נוספת סוגרת. לחיצה ארוכה וגרירה על כמה ימים מוסיפה אירוע לכולם.</p>'+
   '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. אחרי התחברות אחת לגוגל החיבור נשאר קבוע.</p>'+
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
+  const hdMark=()=>sh.querySelectorAll('#hdsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h===(LS.get('hd',0)?'1':'0'))));hdMark();
+  sh.querySelectorAll('#hdsw button').forEach(b=>b.onclick=async()=>{if(b.dataset.h==='1')await hdOn();else await hdOff();hdMark()});
   sh.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;saveUI();render()});
   const palMark=()=>sh.querySelectorAll('.palsw button[data-pal]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===(document.documentElement.dataset.pal||'sam'))));palMark();
   const chMark=()=>sh.querySelectorAll('#chipsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ch===(document.documentElement.dataset.chip||'fill'))));chMark();
@@ -1021,7 +1024,7 @@ function openDetail(id){
 /* ================= Google Calendar (direct, sign-in through Firebase like the manpower app) =================
    A Firebase app signs in to Google only to get a Calendar token (about an hour). While it is valid,
    everything syncs on its own; after that, one tap on "להתחבר לגוגל" renews it. */
-const FIREBASE_CONFIG={apiKey:"AIzaSyC-g0AaFEYJQrqTbq11R5kl0-yEKPdSi8c",authDomain:"soldier-management-76628.firebaseapp.com",projectId:"soldier-management-76628",appId:"1:621410368808:web:bd299df15b021a6367641d"};
+const FIREBASE_CONFIG={apiKey:"AIzaSyC-g0AaFEYJQrqTbq11R5kl0-yEKPdSi8c",authDomain:"soldier-management-76628.firebaseapp.com",projectId:"soldier-management-76628",appId:"1:621410368808:web:bd299df15b021a6367641d",messagingSenderId:"621410368808"};
 const SCOPES=["https://www.googleapis.com/auth/calendar.events","https://www.googleapis.com/auth/calendar.calendarlist.readonly"];
 const API="https://www.googleapis.com/calendar/v3";
 const ENABLE_URL="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com?project=soldier-management-76628";
@@ -1038,6 +1041,28 @@ function loadFB(){
 }
 function fbAuth(){if(!window.firebase)return null;let a;try{a=firebase.app('luach')}catch(e){a=firebase.initializeApp(FIREBASE_CONFIG,'luach')}return a.auth()}
 const FN='https://us-central1-soldier-management-76628.cloudfunctions.net';
+/* התראת התאריך העברי: השרת שולח כל יום בשקיעה, והטלפון מצייר את ההתראה */
+const VAPID='BBRDqq7BOcn5a_rGCkn9kY0NlAHctvbelHqzkPxNQafqIe7tw6WC2xunJOq2sXUfzHjNWQKlEsJtnw6Tg3Bkyzk';
+const swMsg=m=>navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage(m));
+async function hdOn(){
+  if(!('Notification' in window)||!navigator.serviceWorker){alert('הטלפון לא תומך בהתראות');return false}
+  if(await Notification.requestPermission()!=='granted'){alert('צריך לאשר התראות לאפליקציה בהגדרות הטלפון');return false}
+  LS.set('hd',1);swMsg({type:'hdshow'});
+  const reg=await navigator.serviceWorker.ready;
+  try{if(reg.periodicSync)await reg.periodicSync.register('hebdate',{minInterval:3600e3})}catch(_){}
+  hdSub(reg);return true;
+}
+async function hdSub(reg){
+  try{reg=reg||await navigator.serviceWorker.ready;await loadFB();
+    if(!firebase.messaging){await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
+    fbAuth();const t=await firebase.app('luach').messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
+    if(t&&LS.get('hdtok',null)!==t){const r=await fetch(FN+'/luachDaySub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t,old:LS.get('hdtok',null)})});if(r.ok)LS.set('hdtok',t)}
+  }catch(e){console.warn('hd',e)}
+}
+async function hdOff(){LS.set('hd',0);swMsg({type:'hdhide'});
+  try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync)await reg.periodicSync.unregister('hebdate')}catch(_){}
+  const t=LS.get('hdtok',null);if(t){fetch(FN+'/luachDaySub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({old:t})}).catch(()=>{});LS.set('hdtok',null)}}
+
 const linked=()=>!!LS.get('gsid','');
 const hasGoogle=()=>!!tok()||linked();
 // fresh key from the server, silently (no login screen)
@@ -1195,6 +1220,7 @@ if('serviceWorker' in navigator){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&pendingUpd)location.reload()});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!swapped){swapped=true;location.reload()}});
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+  window.addEventListener('load',()=>{if(LS.get('hd',0)&&window.Notification&&Notification.permission==='granted')setTimeout(()=>{swMsg({type:'hdshow'});hdSub()},2500)});
 }
 }
 </script>
