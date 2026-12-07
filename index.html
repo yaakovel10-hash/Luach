@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="לוח שנה">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;600;700;900&display=swap" media="print" onload="this.media='all';window.fontWait&&fontWait()">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@900&family=Rubik:wght@400;500;600;700;900&display=swap" media="print" onload="this.media='all';window.fontWait&&fontWait()">
 <style>
 /* VOICE: the phone's own calendar - quiet, dark, big numbers, nothing but the month
    IDEA: the Samsung calendar look the user lives in: rounded dark tiles, red Shabbat, blue Friday, white "today" square
@@ -184,7 +184,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .bigd{display:none}
 :root[data-cell=big] .grid .bigd{display:block;position:absolute;inset:3px 3px 2px;width:calc(100% - 6px);height:calc(100% - 5px);pointer-events:none;z-index:0;color:var(--ink);opacity:.17}
 .bigd{overflow:hidden}
-.bigd{direction:ltr}.bigd text{font:700 100px Karantina,Rubik,system-ui,sans-serif;fill:currentColor}
+.bigd{direction:ltr}.bigd text{font:900 100px 'Frank Ruhl Libre',Rubik,system-ui,sans-serif;fill:currentColor}
 :root[data-cell=big] .grid .cell.f5 .bigd{color:var(--fri);opacity:.3}
 :root[data-cell=big] .grid .cell.f6 .bigd,:root[data-cell=big] .grid .cell.holi .bigd{color:var(--sat);opacity:.3}
 :root[data-cell=big] .grid .cell.tdy .bigd{color:var(--acc);opacity:.5}
@@ -500,9 +500,9 @@ const rowFor=(open,full)=>open&&!LAND()?ROWC:full;
 const ROWC=54;
 const BIG=()=>document.documentElement.dataset.cell==='big';
 // every letter/digit gets the same width (half the square), so all dates look the same size
-/* big date: Karantina (tall, condensed Hebrew display face). Every tile uses the same scale (a two-letter date fills the width), so all letters keep the same stroke weight; single letters sit centred, wide pairs and ל / final letters may be clipped a little */
-const BFONT='700 100px Karantina,Rubik,sans-serif';let BBC={},BA=.45;const _bcx=document.createElement('canvas').getContext('2d');
-function fontWait(){try{document.fonts.load('700 100px Karantina','אבג').then(f=>{if(f&&f.length){BBC={};if(BIG()&&S.view==='month')render()}})}catch(e){}}
+/* big date: Frank Ruhl Libre Black (book-style Hebrew serif). Every tile uses the same scale (a two-letter date fills the width), so all letters keep the same stroke weight; single letters sit centred, wide pairs and ל / final letters may be clipped a little */
+const BFONT='900 100px "Frank Ruhl Libre",Rubik,sans-serif';let BBC={},BA=.45;const _bcx=document.createElement('canvas').getContext('2d');
+function fontWait(){try{document.fonts.load('900 100px "Frank Ruhl Libre"','אבג').then(f=>{if(f&&f.length){BBC={};if(BIG()&&S.view==='month')render()}})}catch(e){}}
 function bigBox(t){if(BBC[t])return BBC[t];_bcx.font=BFONT;_bcx.direction='ltr';_bcx.textAlign='left';
   const asc=_bcx.measureText('במהטכ').actualBoundingBoxAscent||72,ref=_bcx.measureText('כח'),W=((ref.actualBoundingBoxRight||ref.width)+(ref.actualBoundingBoxLeft||0))*1.04,m=_bcx.measureText(t);
   const l=-(m.actualBoundingBoxLeft||0),r=m.actualBoundingBoxRight||m.width,x=(l+r)/2-W/2;
