@@ -5,7 +5,7 @@ const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
-  "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;900&display=swap",
 ];
 const CACHEABLE = ["https://www.gstatic.com/firebasejs/", "https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
 

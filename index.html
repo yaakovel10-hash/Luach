@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="לוח שנה">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;900&display=swap" media="print" onload="this.media='all'">
 <style>
 /* VOICE: the phone's own calendar - quiet, dark, big numbers, nothing but the month
    IDEA: the Samsung calendar look the user lives in: rounded dark tiles, red Shabbat, blue Friday, white "today" square
@@ -183,7 +183,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 :root[data-cell=big] .grid .dn b{display:none}
 .bigd{display:none}
 :root[data-cell=big] .grid .bigd{display:block;position:absolute;inset:3px 3px 2px;width:calc(100% - 6px);height:calc(100% - 5px);pointer-events:none;z-index:0;color:var(--ink);opacity:.17}
-.bigd text{font:800 132px Rubik,system-ui,sans-serif;fill:currentColor}
+.bigd text{font:900 132px Rubik,system-ui,sans-serif;fill:currentColor;stroke:currentColor;stroke-width:7px;stroke-linejoin:round;paint-order:stroke}
 :root[data-cell=big] .grid .cell.f5 .bigd{color:var(--fri);opacity:.3}
 :root[data-cell=big] .grid .cell.f6 .bigd,:root[data-cell=big] .grid .cell.holi .bigd{color:var(--sat);opacity:.3}
 :root[data-cell=big] .grid .cell.tdy .bigd{color:var(--acc);opacity:.5}
