@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>לוח שנה</title>
+<script>try{if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old'}catch(e){}</script>
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.json">
@@ -23,6 +24,7 @@
    LAYOUT: menu + month name on the right, search + today on the left, grid, floating "add" pill at the bottom */
 :root{color-scheme:light dark;--bg:light-dark(#fcfcfc,#000);--tile:light-dark(#f0f0f2,#141414);--ink:light-dark(#111,#fdfdff);--mute:light-dark(#76777c,#98999e);--line:light-dark(#e1e2e6,#2a2a2a);--sat:light-dark(#e8473f,#fc6c64);--fri:light-dark(#1a64c3,#3b84d9);--acc:light-dark(#0381fe,#19a9f0);--chip:light-dark(#2f86cc,#1170a0);--holc:light-dark(#d44452,#a9303f);--bdc:light-dark(#c27a17,#93600f);--sel:light-dark(#e3effa,#061a25);--selb:light-dark(#8fb4d6,#246990);--card:light-dark(#e9f2fa,#061a25);--panel:light-dark(#f2f2f4,#2f2f2f);--act:light-dark(#e1e1e5,#434343);--sheet:light-dark(#fff,#1e1e1e);--pillbg:light-dark(#efeff1,#1e1e1e);--soft:var(--tile);--evbg:var(--sel);--hol:var(--sat);--bd:light-dark(#b06d10,#e7a948)}
 :root{--ease:cubic-bezier(.32,.72,0,1);--ease-in:cubic-bezier(.4,0,.9,.6)}
+:root[data-pal=old]{--bg:light-dark(#fff,#000);--tile:light-dark(#f1f2f4,#171717);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#80838a,#8c8c8c);--line:light-dark(#e2e3e7,#2b2b2b);--sat:light-dark(#e0464b,#ff6a6a);--fri:light-dark(#2f6fd8,#4d8fe6);--acc:light-dark(#2a7cc0,#3c97dd);--chip:light-dark(#2f80c2,#1d6ea6);--holc:light-dark(#d4465a,#a8323f);--bdc:light-dark(#c27a17,#93600f);--sel:light-dark(#e6f0fa,#071824);--selb:light-dark(#9db4ca,#5e6b75);--card:light-dark(#ecf3fa,#0a1925);--panel:light-dark(#f4f4f6,#2a2a2a);--act:light-dark(#e2e3e8,#3d3d3d);--sheet:light-dark(#fff,#1d1d1d);--soft:var(--tile);--evbg:var(--sel);--hol:var(--sat);--bd:light-dark(#b06d10,#e7a948);--pillbg:var(--panel)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{overscroll-behavior:none}
@@ -200,6 +202,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .err{color:var(--sat);font-size:14px;margin:6px 0}
 .kv{margin:0 0 12px;line-height:1.6}.kv b{font-weight:600}.kv div{color:var(--mute);font-size:15px}
 .note{font-size:14px;color:var(--mute);line-height:1.55;margin:10px 0}
+.palsw{display:flex;background:var(--tile);border-radius:14px;padding:3px;gap:3px}.palsw button{flex:1;height:44px;border:0;border-radius:11px;background:none;font-size:16px}.palsw button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:600}
 .srch{width:100%;height:50px;border:0;border-radius:25px;padding:0 18px;background:var(--tile);font-size:17px;margin-bottom:12px}
 </style>
 <style>
@@ -619,6 +622,7 @@ $('gear').onclick=()=>{openSettings()};
 function openSettings(){
   closeDrawer();const em=LS.get('email','');
   openSheet('<h2>הגדרות'+X+'</h2>'+
+  '<div class="f"><span>ערכת צבעים</span><div class="palsw"><button data-pal="sam">סמסונג</button><button data-pal="old">קודמת</button></div></div>'+
   '<label class="ck"><input type="checkbox" data-f="minor" '+(S.f.minor?'checked':'')+'><span>מועדים, צומות וימי זיכרון<small>החגים המרכזיים מוצגים תמיד</small></span></label>'+
   '<label class="ck"><input type="checkbox" data-f="rc" '+(S.f.rc?'checked':'')+'><span>ראשי חודשים</span></label>'+
   '<label class="ck"><input type="checkbox" data-f="bday" '+(S.f.bday?'checked':'')+'><span>ימי הולדת</span></label>'+
@@ -628,6 +632,8 @@ function openSettings(){
   '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. אחרי התחברות אחת לגוגל החיבור נשאר קבוע.</p>'+
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
   sh.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;saveUI();render()});
+  const palMark=()=>sh.querySelectorAll('.palsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===(document.documentElement.dataset.pal||'sam'))));palMark();
+  sh.querySelectorAll('.palsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.pal;if(v==='old')document.documentElement.dataset.pal='old';else delete document.documentElement.dataset.pal;LS.set('pal',v);palMark()});
   const gi=$('gin');if(gi)gi.onclick=()=>{closeSheet();syncAll(true)};
   const go=$('gout');if(go)go.onclick=()=>{const sid=LS.get('gsid','');if(sid)fetch(FN+'/gcalLogout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid})}).catch(()=>{});LS.set('gsid','');LS.set('tok',null);LS.set('was',0);cals=null;try{const a=fbAuth();a&&a.signOut()}catch(e){}closeSheet();setG('none','לא מחובר. האירועים נשמרים בטלפון.','')};
 }
