@@ -152,6 +152,27 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .mg .bd::after{background:var(--bd)}
 .mg .insel{background:light-dark(#d9dbe0,#3a3a3a)}
 </style>
+<style>
+@media (orientation:landscape) and (max-height:620px){
+  .top{padding:calc(4px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 2px max(14px,env(safe-area-inset-left))}
+  .row1,main{max-width:none}
+  .ttl b{font-size:24px}.ib{width:42px;height:42px}
+  main{padding:0 max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .wk{padding:2px 0 4px;font-size:13px}
+  .cell{padding:3px 3px 2px}.dn{flex-direction:row;justify-content:center;gap:5px;align-items:baseline;margin-bottom:1px}.dn b{font-size:16px;min-width:0}
+  .ch{-webkit-line-clamp:1;font-size:11.5px}
+  main.mview{display:grid;grid-template-columns:minmax(0,1fr);column-gap:14px;align-items:start}
+  main.mview:has(.dp:not(.hide)){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  main.mview .wk,main.mview .grid{grid-column:1}
+  main.mview .dp{grid-column:2;grid-row:1 / span 2;margin-top:0;max-height:calc(100vh - 70px);overflow:auto;padding-bottom:70px}
+  main.mview .dp.hide{display:none!important}
+  body .pill{width:52px;height:52px;padding:0;justify-content:center;left:max(14px,env(safe-area-inset-left));right:auto;transform:none;border-radius:50%;bottom:calc(10px + env(safe-area-inset-bottom))}
+  body .pill #pillt{display:none}
+  .yr{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dr{width:min(48vw,390px)}
+  .sh{max-width:620px;max-height:96vh}
+}
+</style>
 <main id="main" aria-live="polite"></main>
 
 <style>
@@ -433,6 +454,7 @@ function render(){
   document.querySelectorAll('#views .mi').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
   $('hebsw').setAttribute('aria-checked',S.mode==='heb');
   $('tdn').textContent=S.mode==='heb'?gem(hebFromRD(TODAY).d).replace(/[׳״]/g,''):String(ymd(TODAY)[2]);
+  main.classList.toggle('mview',S.view==='month');
   ({day:rDay,week:rWeek,month:rMonth,year:rYear,agenda:rAgenda})[S.view]();
   applyRange();fitSub();
   if(lastView!==S.view){if(lastView){main.classList.remove('vin');void main.offsetWidth;main.classList.add('vin')}lastView=S.view}
@@ -450,7 +472,9 @@ function monthsOnly(a,b){if(S.mode==='heb'){const x=ymd(a)[1],y=ymd(b)[1];return
 function setTitle(main1,sub1,tg,short){$('ttl').innerHTML=esc(main1).replace(/ \((\d{1,2})\)/,' <i class="mn">$1</i>');const sb=$('sub');sb.classList.remove('tight');$('ttl').style.fontSize='';sb.dataset.short=short||'';sb.innerHTML=(sub1||'').split(' – ').filter(Boolean).map((x,i)=>'<button class="subp"'+(tg&&tg[i]!=null?' data-rd="'+tg[i]+'"':'')+'>'+esc(x)+'</button>').join('<span class="sep">–</span>')}
 const SHORT=[[/^ערב ראש השנה/,'ערב ר״ה'],[/^ערב יום כיפור/,'ערב יוה״כ'],[/^חול המועד/,'חוה״מ'],[/^הושענא רבה/,'הושע״ר'],[/^שמיני עצרת/,'שמח״ת'],[/^חנוכה/,'חנוכה'],[/^צום עשרה בטבת/,'י׳ בטבת'],[/^תענית אסתר/,'ת׳ אסתר'],[/^שביעי של פסח/,'שביעי פסח'],[/^צום י״ז בתמוז/,'י״ז בתמוז'],[/^ראש חודש/,'ר״ח']];
 function shortName(it){if(it.e)return it.t;for(const[re,v]of SHORT)if(re.test(it.t))return v;return it.t.split(' · ')[0]}
-function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClientRect().bottom;const vh=window.visualViewport?visualViewport.height:innerHeight;return Math.max(64,Math.floor((vh-hb-40-96-(weeks-1)*4)/weeks))}
+const LAND=()=>innerWidth>innerHeight&&innerHeight<620;
+function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClientRect().bottom;const vh=window.visualViewport?visualViewport.height:innerHeight;const land=LAND();return Math.max(land?34:64,Math.floor((vh-hb-(land?34:40)-(land?14:96)-(weeks-1)*4)/weeks))}
+const rowFor=(open,full)=>open&&!LAND()?ROWC:full;
 const ROWC=54;
 function rMonth(){
   const m=monthOf(S.cursor);
@@ -458,8 +482,8 @@ function rMonth(){
   else{const[y,mo]=ymd(m.s);setTitle(gmN(mo)+(y!==ymd(TODAY)[0]?' '+y:''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1])}
   const st=m.s-dow(m.s),weeks=Math.ceil((dow(m.s)+m.n)/7);
   if(S.open&&!(S.sel>=st&&S.sel<st+weeks*7))S.open=false;
-  const full=fullRowH(weeks),mx=Math.max(1,Math.floor((full-40)/30));
-  let h='<div class="wk">'+WD2.map((w,i)=>'<span class="f'+i+'">'+w+'</span>').join('')+'</div><div class="grid noanim'+(S.open?' compact':'')+'" id="grid" style="--rh:'+(S.open?ROWC:full)+'px">';
+  const full=fullRowH(weeks),mx=Math.max(1,Math.floor((full-(LAND()?24:40))/(LAND()?18:30)));
+  let h='<div class="wk">'+WD2.map((w,i)=>'<span class="f'+i+'">'+w+'</span>').join('')+'</div><div class="grid noanim'+(S.open&&!LAND()?' compact':'')+'" id="grid" style="--rh:'+rowFor(S.open,full)+'px">';
   for(let i=0;i<weeks*7;i++){const rd=st+i;const its=itemsFor(rd);const out=rd<m.s||rd>=m.s+m.n;
     const list=its.length>mx?its.slice(0,mx-1):its;
     h+='<div class="cell f'+dow(rd)+(out?' out':'')+(rd===TODAY?' tdy':'')+(S.open&&rd===S.sel?' sel':'')+(its.some(x=>x.k==='hol')?' holi':'')+'" data-rd="'+rd+'"><i class="bg"></i><div class="clip"><div class="dn"><b>'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div>'+
@@ -503,7 +527,7 @@ function setOpen(open,rd){
     dp.classList.add('hide');clearTimeout(dpT);dpT=setTimeout(()=>{if(!S.open)dp.style.display='none'},360);
     window.scrollTo({top:0,behavior:'smooth'});
   }
-  flipGrid(g,()=>{g.classList.toggle('compact',open);g.style.setProperty('--rh',(open?ROWC:fullRowH(g.children.length/7))+'px')});
+  flipGrid(g,()=>{g.classList.toggle('compact',open&&!LAND());g.style.setProperty('--rh',rowFor(open,fullRowH(g.children.length/7))+'px')});
   updatePill();
 }
 function updatePill(){
@@ -560,7 +584,7 @@ function rYear(){
     h+='</div></div>'}
   main.innerHTML=h+'</div>';
 }
-let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.view==='month')render()},150)});
+let rz,lastLand=LAND();window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const l=LAND();if(S.view==='month'||l!==lastLand){lastLand=l;render()}},150)});
 
 /* ================= navigation ================= */
 function step(dir){
@@ -688,7 +712,7 @@ document.addEventListener('touchmove',e=>{
     else if(ay>ax*1.25||ay>22){
       const folded=S.view==='month'&&S.open;
       if(gs.dy>0&&window.scrollY<=0&&!(folded&&gs.g)&&!S.range)gs.lock='p';
-      else if(S.view==='month'&&gs.g&&$('grid'))gs.lock='v';else{gs=null;return}}
+      else if(S.view==='month'&&gs.g&&$('grid')&&!LAND())gs.lock='v';else{gs=null;return}}
     else return;
     if(lp){clearTimeout(lp.tm);lp=null}
     if(gs.lock==='h')main.style.transition='none';else if(gs.lock==='v')gs.v=vSetup($('grid'));else $('ptr').classList.remove('back','spin');
