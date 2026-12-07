@@ -500,7 +500,7 @@ const rowFor=(open,full)=>open&&!LAND()?ROWC:full;
 const ROWC=54;
 const BIG=()=>document.documentElement.dataset.cell==='big';
 // every letter/digit gets the same width (half the square), so all dates look the same size
-function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><text x="0" y="95" text-anchor="middle" letter-spacing="7" transform="translate(50 0) scale(.64 1)">'+t+'</text></svg>'}
+function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><text x="0" y="95" text-anchor="middle" letter-spacing="7" transform="translate(50 0) scale(.76 1)">'+t+'</text></svg>'}
 function rMonth(){
   const m=monthOf(S.cursor);
   if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y,x1=ymd(m.s)[1],x2=ymd(m.s+m.n-1)[1];setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1],x1===x2?GMs[x1-1]:GMs[x1-1]+' – '+GMs[x2-1])}
