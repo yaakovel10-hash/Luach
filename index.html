@@ -139,7 +139,7 @@ main{touch-action:pan-y;max-width:980px;margin:auto;padding:0 10px calc(96px + e
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;padding:4px 0 8px;color:var(--ink)}
 .wk .f5{color:var(--fri)}.wk .f6{color:var(--sat)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.cell{--cbg:var(--tile);--cbs:none;border-radius:8px;padding:5px 3px 4px;position:relative;isolation:isolate;height:var(--rh);will-change:transform;touch-action:manipulation}
+.cell{--cbg:var(--tile);--cbs:0 0 #0000;border-radius:8px;padding:5px 3px 4px;position:relative;isolation:isolate;height:var(--rh);will-change:transform;touch-action:manipulation}
 .cell>.bg{position:absolute;inset:0;z-index:-1;border-radius:8px;background:var(--cbg);box-shadow:var(--cbs);transform-origin:top;transition:background-color .2s ease,transform .5s var(--ease);will-change:transform}
 .cell>.clip{position:relative}
 .cell .clip{overflow:hidden;height:100%}
@@ -164,7 +164,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 :root[data-cell=big] .grid .cell.out .bigd{opacity:.07!important;color:var(--ink)!important}
 .cell.tdy .dn b{background:var(--ink);color:var(--bg)}
 .cell.sel{--cbg:var(--sel);--cbs:inset 0 0 0 2px var(--selb)}
-.cell.insel{--cbg:light-dark(#d9dbe0,#3a3a3a);--cbs:none}
+.cell.insel{--cbg:light-dark(#d9dbe0,#3a3a3a);--cbs:0 0 #0000}
 .grid .cell:not(.out)>.bg{background:color-mix(in srgb,var(--cbg),light-dark(#000,#fff) calc(var(--con)*58%))}
 :root[data-cell=big] .grid .cell:not(.out) .bigd{opacity:calc(.17 + var(--con)*.45)}
 :root[data-cell=big] .grid .cell.f6:not(.out) .bigd{opacity:calc(.24 + var(--con)*.45)}
@@ -176,6 +176,8 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .consl::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(to left,var(--acc) calc(var(--p,0)*1%),var(--act) 0)}
 .consl::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);transition:transform .15s}
 .consl:active::-webkit-slider-thumb{transform:scale(1.12)}
+/* עומק למשבצות: אור עדין מלמעלה וצל קטן מתחת */
+.grid .cell:not(.out)>.bg{background-image:linear-gradient(180deg,light-dark(#ffffffb0,#ffffff17),light-dark(#ffffff00,#ffffff00) 60%,light-dark(#0000000a,#00000040));box-shadow:var(--cbs),inset 0 1px 0 light-dark(#fff,#ffffff26),inset 0 -1px 0 light-dark(#0000000f,#0000004d),0 2px 5px light-dark(#00000018,#000000b3)}
 .grid .cell.tdy:not(.out)>.bg{background:var(--cbg)}
 .ch{margin-top:2px;font-size:12px;line-height:1.25;border-radius:4px;padding:1px 3px;overflow:hidden;background:var(--chip);color:#fff;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:normal;word-break:keep-all;text-align:center;letter-spacing:-.2px}
 .ch.uev{overflow-wrap:anywhere;word-break:normal}
