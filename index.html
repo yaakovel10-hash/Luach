@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>לוח שנה</title>
-<script>try{document.documentElement.style.setProperty('--con',(+JSON.parse(localStorage.getItem('luach.con')||'0')||0)/100);if(JSON.parse(localStorage.getItem('luach.mwm')||'"on"')==='off')document.documentElement.dataset.mwm='off';if(JSON.parse(localStorage.getItem('luach.mwmpos')||'"cal"')==='head')document.documentElement.dataset.mwmpos='head';if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst'))==='big')document.documentElement.dataset.cell='big';if(JSON.parse(localStorage.getItem('luach.chipst')||'"side"')==='side')document.documentElement.dataset.chip='side'}catch(e){}</script>
+<script>try{document.documentElement.style.setProperty('--con',(+JSON.parse(localStorage.getItem('luach.con')||'0')||0)/100);if(JSON.parse(localStorage.getItem('luach.mwm')||'"on"')==='off')document.documentElement.dataset.mwm='off';if(JSON.parse(localStorage.getItem('luach.mwmpos')||'"head"')==='head')document.documentElement.dataset.mwmpos='head';if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst')||'"big"')==='big')document.documentElement.dataset.cell='big';if(JSON.parse(localStorage.getItem('luach.chipst')||'"side"')==='side')document.documentElement.dataset.chip='side'}catch(e){}</script>
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.json">
@@ -451,7 +451,7 @@ const holOn=rd=>{const y=hebFromRD(rd).y;return holidays(y)[rd]||[]};
 /* ================= storage & state ================= */
 const LS={get(k,d){try{const v=localStorage.getItem('luach.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('luach.'+k,JSON.stringify(v))}catch(e){}}};
 const now=new Date();const TODAY=rdFromYMD(now.getFullYear(),now.getMonth()+1,now.getDate());
-const S=Object.assign({mode:'greg',view:'month',f:{rc:true,minor:true,bday:true}},LS.get('ui',{}));S.open=S.view==='month';
+const S=Object.assign({mode:'heb',view:'month',f:{rc:true,minor:true,bday:true}},LS.get('ui',{}));S.open=S.view==='month';
 S.cursor=TODAY;S.sel=TODAY;
 let local=LS.get('local',[]);      // events made on this device (+ delete marks for Google events)
 let gev=LS.get('gev',[]);          // cached Google events
