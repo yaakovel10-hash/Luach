@@ -54,7 +54,7 @@ h1,h2,h3,.card .tx b,.dph small,.empty b,.spanb b,.mi .tx,.sh h2{text-wrap-style
 .ov.peek .fcon>span{opacity:0}
 .ov.peek .conrow{background:color-mix(in srgb,var(--sheet) 88%,transparent);box-shadow:0 6px 24px #0006}
 /* היום בולט תמיד, גם כשבחרו יום אחר */
-.grid .cell.tdy:not(.sel){--cbg:color-mix(in srgb,var(--acc) 22%,var(--tile));--cbs:none}
+:root[data-cell=big] .grid .cell.tdy .dn small{color:var(--acc)}
 :root[data-cell=big] .grid .cell.tdy .bigd{color:var(--acc)!important;opacity:.55!important}
 #igate{position:fixed;inset:0;z-index:999;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:28px;text-align:center}
 #igate[hidden]{display:none}
