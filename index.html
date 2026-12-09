@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>לוח שנה</title>
-<script>try{document.documentElement.style.setProperty('--con',(+JSON.parse(localStorage.getItem('luach.con')||'0')||0)/100);if(JSON.parse(localStorage.getItem('luach.mwm')||'"on"')==='off')document.documentElement.dataset.mwm='off';if(JSON.parse(localStorage.getItem('luach.mwmpos')||'"head"')==='head')document.documentElement.dataset.mwmpos='head';if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst')||'"big"')==='big')document.documentElement.dataset.cell='big';if(JSON.parse(localStorage.getItem('luach.chipst')||'"side"')==='side')document.documentElement.dataset.chip='side'}catch(e){}</script>
+<script>try{document.documentElement.style.setProperty('--con',(+JSON.parse(localStorage.getItem('luach.con')||'0')||0)/100);if(JSON.parse(localStorage.getItem('luach.bigfit')||'"full"')==='cap')document.documentElement.dataset.bigfit='cap';if(JSON.parse(localStorage.getItem('luach.mwm')||'"on"')==='off')document.documentElement.dataset.mwm='off';if(JSON.parse(localStorage.getItem('luach.mwmpos')||'"head"')==='head')document.documentElement.dataset.mwmpos='head';if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst')||'"big"')==='big')document.documentElement.dataset.cell='big';if(JSON.parse(localStorage.getItem('luach.chipst')||'"side"')==='side')document.documentElement.dataset.chip='side'}catch(e){}</script>
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.json">
@@ -177,7 +177,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .consl::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);transition:transform .15s}
 .consl:active::-webkit-slider-thumb{transform:scale(1.12)}
 /* כשהלוח פרוס והמשבצות גבוהות: המספר לא נמתח לגובה. הרוחב נשאר מלא והגובה מוגבל, כך שעובי האותיות נשאר כמו במצב המקופל */
-:root[data-cell=big] .grid .cell .bigd{top:auto;bottom:2px;height:auto;aspect-ratio:.78;max-height:calc(100% - 5px)}
+:root[data-cell=big][data-bigfit=cap] .grid .cell .bigd{top:auto;bottom:2px;height:auto;aspect-ratio:.78;max-height:calc(100% - 5px)}
 /* עומק למשבצות: אור עדין מלמעלה וצל קטן מתחת */
 .grid .cell:not(.out)>.bg{background-image:linear-gradient(180deg,light-dark(#ffffffb0,#ffffff17),light-dark(#ffffff00,#ffffff00) 60%,light-dark(#0000000a,#00000040));box-shadow:var(--cbs),inset 0 1px 0 light-dark(#fff,#ffffff26),inset 0 -1px 0 light-dark(#0000000f,#0000004d),0 2px 5px light-dark(#00000018,#000000b3)}
 .grid .cell.tdy:not(.out)>.bg{background:var(--cbg)}
@@ -827,6 +827,7 @@ function openSettings(){
   '<div class="f"><span>התראה עם התאריך העברי</span><div class="palsw" id="hdsw"><button data-h="1">מוצגת</button><button data-h="0">כבויה</button></div></div>'+
   '<div class="f fcon"><span>ניגודיות המשבצות</span><div class="conrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><input type="range" class="consl" id="consl" min="0" max="100" step="1" value="'+(+LS.get('con',0)||0)+'" style="--p:'+(+LS.get('con',0)||0)+'"><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><output id="conv">'+(+LS.get('con',0)||0)+'%</output></div></div>'+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
+  '<div class="f"><span>התאריך הגדול כשהלוח פרוס</span><div class="palsw" id="bfsw"><button data-bf="full">מתוח עד למעלה</button><button data-bf="cap">בלי מתיחה</button></div></div>'+
   '<div class="f"><span>כיתוב האירועים</span><div class="palsw" id="chipsw"><button data-ch="side">פס בצד</button><button data-ch="fill">פס צבעוני</button></div></div>'+
   '<div class="f"><span>החודש ברקע (לוח לועזי)</span><div class="palsw" id="mwst"><button data-n="num">12 מספרים</button><button data-n="roman">XII רומיות</button></div></div>'+
   '<div class="f"><span>מיקום החודש ברקע</span><div class="palsw" id="mwpos"><button data-p="cal">מאחורי הלוח</button><button data-p="head">מאחורי הכותרת</button></div></div>'+
@@ -838,6 +839,8 @@ function openSettings(){
   '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. אחרי התחברות אחת לגוגל החיבור נשאר קבוע.</p>'+
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
   {const c=sh.querySelector('#consl'),pk=v=>ov.classList.toggle('peek',v);c.addEventListener('pointerdown',()=>pk(true));c.addEventListener('touchstart',()=>pk(true),{passive:true});['pointerup','pointercancel','touchend','touchcancel','change'].forEach(t=>c.addEventListener(t,()=>setTimeout(()=>pk(false),350)));c.oninput=()=>{document.documentElement.style.setProperty('--con',c.value/100);c.style.setProperty('--p',c.value);sh.querySelector('#conv').textContent=c.value+'%';LS.set('con',+c.value)}}
+  const bfMark=()=>sh.querySelectorAll('#bfsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bf===(document.documentElement.dataset.bigfit==='cap'?'cap':'full'))));bfMark();
+  sh.querySelectorAll('#bfsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.bf;if(v==='cap')document.documentElement.dataset.bigfit='cap';else delete document.documentElement.dataset.bigfit;LS.set('bigfit',v);bfMark()});
   const hdMark=()=>sh.querySelectorAll('#hdsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h===(LS.get('hd',0)?'1':'0'))));hdMark();
   sh.querySelectorAll('#hdsw button').forEach(b=>b.onclick=async()=>{if(b.dataset.h==='1')await hdOn();else await hdOff();hdMark()});
   sh.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;saveUI();render()});
