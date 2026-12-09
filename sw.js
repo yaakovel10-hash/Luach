@@ -1,6 +1,6 @@
 // לוח שנה – שומר את האפליקציה בטלפון כדי שתיפתח מיד, גם בלי אינטרנט.
 // האירועים עצמם נשמרים בזיכרון של הדפדפן (localStorage), לא כאן.
-const CACHE = "luach-v26";
+const CACHE = "luach-v27";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
@@ -85,7 +85,8 @@ function hdNow(now = new Date()) {
   const W = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
   const wd = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(day) + 'T12:00Z').getUTCDay();
   const dn = HD_GEM(d);
-  return { short: dn, month: m, title: HD_Q(dn) + ' ' + m, sub: (night ? 'ליל ' + W[wd] : (wd === 6 ? 'שבת' : 'יום ' + W[wd])) + ' · ' + HD_Q(HD_GEM(y)), key: dn + m + y };
+  const greg = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long' }).format(now);
+  return { short: dn, month: m, title: HD_Q(dn) + ' ' + m, sub: (night ? 'ליל ' + W[wd] : (wd === 6 ? 'שבת' : 'יום ' + W[wd])) + ' · ' + HD_Q(HD_GEM(y)) + ' · ' + greg, key: dn + m + y };
 }
 async function hdBadge(t, mo) {
   // הסמל בשורה העליונה: היום בגדול, ומתחתיו החודש בקטן
