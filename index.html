@@ -47,10 +47,8 @@ h1,h2,h3,.card .tx b,.dph small,.empty b,.spanb b,.mi .tx,.sh h2{text-wrap-style
 
 /* סליידר ניגודיות: המשבצות בולטות יותר מהרקע, והכתב בהתאם */
 :root{--con:0}
-.cell>.bg{background:color-mix(in srgb,var(--cbg),light-dark(#000,#fff) calc(var(--con)*32%))}
 :root[data-cell=big] .grid .cell:not(.out) .bigd{opacity:calc(.17 + var(--con)*.28)}
 :root[data-cell=big] .grid .cell.f6:not(.out) .bigd{opacity:calc(.24 + var(--con)*.3)}
-.consl{width:100%;accent-color:var(--acc);margin:6px 0 2px}
 </style>
 </head>
 <body>
@@ -126,6 +124,17 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .cell.tdy .dn b{background:var(--ink);color:var(--bg)}
 .cell.sel{--cbg:var(--sel);--cbs:inset 0 0 0 2px var(--selb)}
 .cell.insel{--cbg:light-dark(#d9dbe0,#3a3a3a);--cbs:none}
+.grid .cell:not(.out)>.bg{background:color-mix(in srgb,var(--cbg),light-dark(#000,#fff) calc(var(--con)*58%))}
+:root[data-cell=big] .grid .cell:not(.out) .bigd{opacity:calc(.17 + var(--con)*.45)}
+:root[data-cell=big] .grid .cell.f6:not(.out) .bigd{opacity:calc(.24 + var(--con)*.45)}
+.conrow{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:18px;padding:14px 16px;margin-top:6px}
+.conrow svg{flex:none;width:22px;height:22px;color:var(--mute)}
+.conrow svg.hi{color:var(--ink)}
+.conrow output{flex:none;min-width:42px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.consl{outline:none;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;flex:1;height:30px;background:none;margin:0;direction:rtl}
+.consl::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(to left,var(--acc) calc(var(--p,0)*1%),var(--act) 0)}
+.consl::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);transition:transform .15s}
+.consl:active::-webkit-slider-thumb{transform:scale(1.12)}
 .ch{margin-top:2px;font-size:12px;line-height:1.25;border-radius:4px;padding:1px 3px;overflow:hidden;background:var(--chip);color:#fff;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:normal;word-break:keep-all;text-align:center;letter-spacing:-.2px}
 .ch.uev{overflow-wrap:anywhere;word-break:normal}
 .grid.compact .ch{-webkit-line-clamp:1}
@@ -758,7 +767,7 @@ function openSettings(){
   closeDrawer();const em=LS.get('email','');
   openSheet('<h2>הגדרות'+X+'</h2>'+
   '<div class="f"><span>התראה עם התאריך העברי</span><div class="palsw" id="hdsw"><button data-h="1">מוצגת</button><button data-h="0">כבויה</button></div></div>'+
-  '<div class="f"><span>ניגודיות המשבצות</span><input type="range" class="consl" id="consl" min="0" max="100" step="1" value="'+(+LS.get('con',0)||0)+'"></div>'+
+  '<div class="f"><span>ניגודיות המשבצות</span><div class="conrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><input type="range" class="consl" id="consl" min="0" max="100" step="1" value="'+(+LS.get('con',0)||0)+'" style="--p:'+(+LS.get('con',0)||0)+'"><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><output id="conv">'+(+LS.get('con',0)||0)+'%</output></div></div>'+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
   '<div class="f"><span>כיתוב האירועים</span><div class="palsw" id="chipsw"><button data-ch="side">פס בצד</button><button data-ch="fill">פס צבעוני</button></div></div>'+
   '<div class="f"><span>החודש ברקע (לוח לועזי)</span><div class="palsw" id="mwst"><button data-n="num">12 מספרים</button><button data-n="roman">XII רומיות</button></div></div>'+
@@ -770,7 +779,7 @@ function openSettings(){
   '<p class="note">החלקה ימינה ושמאלה על הלוח עוברת חודש. לחיצה על יום מציגה את האירועים שלו, ולחיצה נוספת סוגרת. לחיצה ארוכה וגרירה על כמה ימים מוסיפה אירוע לכולם.</p>'+
   '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. אחרי התחברות אחת לגוגל החיבור נשאר קבוע.</p>'+
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
-  {const c=sh.querySelector('#consl');c.oninput=()=>{document.documentElement.style.setProperty('--con',c.value/100);LS.set('con',+c.value)}}
+  {const c=sh.querySelector('#consl');c.oninput=()=>{document.documentElement.style.setProperty('--con',c.value/100);c.style.setProperty('--p',c.value);sh.querySelector('#conv').textContent=c.value+'%';LS.set('con',+c.value)}}
   const hdMark=()=>sh.querySelectorAll('#hdsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h===(LS.get('hd',0)?'1':'0'))));hdMark();
   sh.querySelectorAll('#hdsw button').forEach(b=>b.onclick=async()=>{if(b.dataset.h==='1')await hdOn();else await hdOff();hdMark()});
   sh.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;saveUI();render()});
