@@ -45,6 +45,14 @@ h1,h2,h3,.card .tx b,.dph small,.empty b,.spanb b,.mi .tx,.sh h2{text-wrap-style
 :root{--sh-sm:0 1px 2px #00000024,0 2px 6px #0000001f;--sh-pop:0 1px 3px #00000033,0 10px 28px #00000040}
 .wrow .ch{border-radius:4px}
 
+/* בזמן גרירת הסליידר: ההגדרות שקופות, ורואים את הלוח משתנה */
+.ov{transition:background-color .25s}.sh{transition:background-color .25s,box-shadow .25s}
+.ov.peek{background:transparent}
+.ov.peek .sh{background:transparent;box-shadow:none}
+.ov .sh>*{transition:opacity .25s}
+.ov.peek .sh>*:not(.fcon){opacity:0;pointer-events:none}
+.ov.peek .fcon>span{opacity:0}
+.ov.peek .conrow{background:color-mix(in srgb,var(--sheet) 88%,transparent);box-shadow:0 6px 24px #0006}
 /* סליידר ניגודיות: המשבצות בולטות יותר מהרקע, והכתב בהתאם */
 :root{--con:0}
 :root[data-cell=big] .grid .cell:not(.out) .bigd{opacity:calc(.17 + var(--con)*.28)}
@@ -767,7 +775,7 @@ function openSettings(){
   closeDrawer();const em=LS.get('email','');
   openSheet('<h2>הגדרות'+X+'</h2>'+
   '<div class="f"><span>התראה עם התאריך העברי</span><div class="palsw" id="hdsw"><button data-h="1">מוצגת</button><button data-h="0">כבויה</button></div></div>'+
-  '<div class="f"><span>ניגודיות המשבצות</span><div class="conrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><input type="range" class="consl" id="consl" min="0" max="100" step="1" value="'+(+LS.get('con',0)||0)+'" style="--p:'+(+LS.get('con',0)||0)+'"><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><output id="conv">'+(+LS.get('con',0)||0)+'%</output></div></div>'+
+  '<div class="f fcon"><span>ניגודיות המשבצות</span><div class="conrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><input type="range" class="consl" id="consl" min="0" max="100" step="1" value="'+(+LS.get('con',0)||0)+'" style="--p:'+(+LS.get('con',0)||0)+'"><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><output id="conv">'+(+LS.get('con',0)||0)+'%</output></div></div>'+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
   '<div class="f"><span>כיתוב האירועים</span><div class="palsw" id="chipsw"><button data-ch="side">פס בצד</button><button data-ch="fill">פס צבעוני</button></div></div>'+
   '<div class="f"><span>החודש ברקע (לוח לועזי)</span><div class="palsw" id="mwst"><button data-n="num">12 מספרים</button><button data-n="roman">XII רומיות</button></div></div>'+
@@ -779,7 +787,7 @@ function openSettings(){
   '<p class="note">החלקה ימינה ושמאלה על הלוח עוברת חודש. לחיצה על יום מציגה את האירועים שלו, ולחיצה נוספת סוגרת. לחיצה ארוכה וגרירה על כמה ימים מוסיפה אירוע לכולם.</p>'+
   '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. אחרי התחברות אחת לגוגל החיבור נשאר קבוע.</p>'+
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
-  {const c=sh.querySelector('#consl');c.oninput=()=>{document.documentElement.style.setProperty('--con',c.value/100);c.style.setProperty('--p',c.value);sh.querySelector('#conv').textContent=c.value+'%';LS.set('con',+c.value)}}
+  {const c=sh.querySelector('#consl'),pk=v=>ov.classList.toggle('peek',v);c.addEventListener('pointerdown',()=>pk(true));c.addEventListener('touchstart',()=>pk(true),{passive:true});['pointerup','pointercancel','touchend','touchcancel','change'].forEach(t=>c.addEventListener(t,()=>setTimeout(()=>pk(false),350)));c.oninput=()=>{document.documentElement.style.setProperty('--con',c.value/100);c.style.setProperty('--p',c.value);sh.querySelector('#conv').textContent=c.value+'%';LS.set('con',+c.value)}}
   const hdMark=()=>sh.querySelectorAll('#hdsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h===(LS.get('hd',0)?'1':'0'))));hdMark();
   sh.querySelectorAll('#hdsw button').forEach(b=>b.onclick=async()=>{if(b.dataset.h==='1')await hdOn();else await hdOff();hdMark()});
   sh.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;saveUI();render()});
