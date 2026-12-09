@@ -57,6 +57,16 @@ h1,h2,h3,.card .tx b,.dph small,.empty b,.spanb b,.mi .tx,.sh h2{text-wrap-style
 .grid .cell.tdy:not(.sel){--cbg:color-mix(in srgb,var(--acc) 22%,var(--tile));--cbs:inset 0 0 0 2.5px var(--acc)}
 .grid .cell.tdy.sel{--cbs:inset 0 0 0 2.5px var(--acc),inset 0 0 0 5px var(--selb)}
 :root[data-cell=big] .grid .cell.tdy .bigd{color:var(--acc)!important;opacity:.55!important}
+#igate{position:fixed;inset:0;z-index:999;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:28px;text-align:center}
+#igate[hidden]{display:none}
+.gated body>*:not(#igate):not(script){visibility:hidden}
+.igin{max-width:360px;width:100%;animation:cin .5s var(--ease) both}
+.igin img{border-radius:24px;box-shadow:0 8px 28px #0005}
+.igin h1{margin:18px 0 6px;font-size:28px}
+#igsub{color:var(--mute);margin:0 0 22px;font-size:16px;line-height:1.5}
+#igbtn{width:100%;border:0;border-radius:999px;padding:16px;font:inherit;font-size:18px;font-weight:700;background:var(--acc);color:#fff}
+#igsteps{text-align:start;background:var(--tile);border-radius:20px;padding:16px 36px 16px 16px;margin:0;line-height:2;font-size:16px}
+#igok{font-size:18px;line-height:1.7}
 /* סליידר ניגודיות: המשבצות בולטות יותר מהרקע, והכתב בהתאם */
 :root{--con:0}
 :root[data-cell=big] .grid .cell:not(.out) .bigd{opacity:calc(.17 + var(--con)*.28)}
@@ -64,6 +74,26 @@ h1,h2,h3,.card .tx b,.dph small,.empty b,.spanb b,.mi .tx,.sh h2{text-wrap-style
 </style>
 </head>
 <body>
+<div id="igate" hidden><div class="igin"><img src="icon-192.png" alt="" width="96" height="96"><h1>לוח שנה</h1><p id="igsub">כדי להשתמש בלוח צריך להתקין אותו במסך הבית</p><button id="igbtn" hidden>התקנה במסך הבית</button><ol id="igsteps" hidden></ol><p id="igok" hidden>הותקן ✓<br>פותחים את <b>לוח שנה</b> מהמסך הראשי</p></div></div>
+<script>(function(){
+  // the calendar runs only as an app installed on the home screen (on a phone)
+  var sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true,
+      phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var dev=false;try{dev=localStorage.getItem('luach.dev')==='1'||/[?&]dev\b/.test(location.search)}catch(e){}
+  if(sa||!phone||dev)return;
+  document.documentElement.classList.add('gated');
+  var ev=null,done=false;
+  function show(){var g=document.getElementById('igate');if(!g){return setTimeout(show,0)}g.hidden=false;
+    var b=document.getElementById('igbtn'),st=document.getElementById('igsteps'),ok=document.getElementById('igok'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    ok.hidden=!done;if(done){b.hidden=true;st.hidden=true;return}
+    if(ev){b.hidden=false;st.hidden=true;b.onclick=function(){ev.prompt();ev.userChoice.then(function(c){if(c.outcome==='accepted'){done=true;show()}})};return}
+    b.hidden=true;st.hidden=false;
+    st.innerHTML=ios?'<li>לוחצים על כפתור השיתוף בדפדפן</li><li>בוחרים <b>"הוספה למסך הבית"</b></li><li>פותחים את הלוח מהמסך הראשי</li>'
+      :'<li>לוחצים על <b>⋮</b> למעלה בדפדפן</li><li>בוחרים <b>"התקנת האפליקציה"</b> או <b>"הוספה למסך הבית"</b></li><li>פותחים את הלוח מהמסך הראשי</li>';}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;show()});
+  addEventListener('appinstalled',function(){done=true;show()});
+  document.addEventListener('DOMContentLoaded',show);show();
+})();</script>
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
 .row1{position:relative;z-index:1;display:flex;align-items:center;gap:4px;max-width:980px;margin:auto}
