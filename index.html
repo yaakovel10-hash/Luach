@@ -161,6 +161,7 @@ main.vin{animation:vin .38s var(--ease)}@keyframes vin{from{opacity:0;transform:
 .zg{background:var(--card);border-radius:18px;padding:12px 16px;margin-bottom:8px}
 .zg b{display:block;font-size:17px;margin-bottom:4px}
 .zr{display:flex;justify-content:space-between;font-size:15.5px;padding:3px 0;color:var(--ink)}
+.zg.zsp{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--selb)}
 .zr span{color:var(--mute)}.zr time{font-variant-numeric:tabular-nums;font-weight:600}
 .dph small{margin-inline-start:auto;font-size:14px;color:var(--mute);text-align:end}
 .card{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:start;border:0;background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:8px;color:var(--ink)}
@@ -680,7 +681,18 @@ function zHtml(rd){
   const hrs=k=>[['מג״א 16.1°',H(m16,k)],['מג״א 72 דק׳',H(m72,k)],['גר״א',sr+k*h]];
   const dur=x=>{const s=Math.round(x*60);return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
   const sel='<select class="zloc" id="zloc">'+(L.my?'<option value="my" selected>'+esc(L.n)+'</option>':'')+ZCITY.map(c=>'<option'+(!L.my&&c[0]===L.n?' selected':'')+'>'+c[0]+'</option>').join('')+'<option value="gps">📍 המיקום שלי</option></select>';
-  return sel+G('עלות השחר',[['19.8°',r(19.8)],['16.1°',r(16.1)],['72 דק׳',sr-72]])+G('משיכיר',[['11.5°',r(11.5)],['11°',r(11)],['10.2°',r(10.2)]])+G('נץ החמה',[['',sr]])
+  const hn=x=>((holidays(hebFromRD(x).y)[x])||[]),YT=x=>hn(x).some(o=>o.k==='hol'&&/^(ראש השנה|יום כיפור|סוכות|שמיני עצרת|פסח|שביעי של פסח|שבועות)/.test(o.n)),rest=x=>dow(x)===6||YT(x);
+  const nm=x=>dow(x)===6&&!YT(x)?'שבת':(hn(x).find(o=>o.k==='hol')||{}).n==='יום כיפור'?'יום כיפור':dow(x)===6?'שבת וחג':'החג';
+  const cm=L.n==='ירושלים'?40:L.n==='חיפה'?30:20,sp=[];
+  if(rest(rd+1)&&!rest(rd))sp.push(['כניסת '+nm(rd+1)+' · הדלקת נרות',[[cm+' דק׳ לפני השקיעה',ss-cm],['שקיעה',ss]]]);
+  if(rest(rd)&&rest(rd+1))sp.push(['הדלקת נרות ל'+nm(rd+1).replace(/^ה/,'')+' (לא לפני)',[['צאת הכוכבים 8.5°',st(8.5)]]]);
+  if(rest(rd)&&!rest(rd+1))sp.push(['יציאת '+nm(rd),[['8.5°',st(8.5)],['רבנו תם 72 דק׳',ss+72]]]);
+  const fs=hn(rd).find(o=>o.k==='fast'),fsN=hn(rd+1).find(o=>o.k==='fast'&&o.n==='תשעה באב');
+  if(fsN)sp.push(['כניסת צום תשעה באב',[['שקיעה',ss]]]);
+  if(fs&&fs.n==='תשעה באב')sp.push(['סוף הצום',[['6.45°',st(6.45)],['8.5°',st(8.5)]]]);
+  else if(fs)sp.push([fs.n,[['תחילת הצום · 16.1°',r(16.1)],['סוף הצום · 6.45°',st(6.45)],['סוף הצום · 8.5°',st(8.5)]]]);
+  const spH=sp.map(([t,rows])=>G(t,rows).replace('class="zg"','class="zg zsp"')).join('');
+  return sel+spH+G('עלות השחר',[['19.8°',r(19.8)],['16.1°',r(16.1)],['72 דק׳',sr-72]])+G('משיכיר',[['11.5°',r(11.5)],['11°',r(11)],['10.2°',r(10.2)]])+G('נץ החמה',[['',sr]])
     +G('סוף זמן קריאת שמע',hrs(3))+G('סוף זמן תפילה',hrs(4))+G('חצות',[['',Z.noon()]])
     +G('מנחה גדולה',[['גר״א',sr+6.5*h],['מג״א 72 דק׳',H(m72,6.5)],['מג״א 16.1°',H(m16,6.5)]])
     +G('מנחה קטנה',[['גר״א',sr+9.5*h],['מג״א 72 דק׳',H(m72,9.5)],['מג״א 16.1°',H(m16,9.5)]])
