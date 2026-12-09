@@ -54,8 +54,7 @@ h1,h2,h3,.card .tx b,.dph small,.empty b,.spanb b,.mi .tx,.sh h2{text-wrap-style
 .ov.peek .fcon>span{opacity:0}
 .ov.peek .conrow{background:color-mix(in srgb,var(--sheet) 88%,transparent);box-shadow:0 6px 24px #0006}
 /* היום בולט תמיד, גם כשבחרו יום אחר */
-.grid .cell.tdy:not(.sel){--cbg:color-mix(in srgb,var(--acc) 22%,var(--tile));--cbs:inset 0 0 0 2.5px var(--acc)}
-.grid .cell.tdy.sel{--cbs:inset 0 0 0 2.5px var(--acc),inset 0 0 0 5px var(--selb)}
+.grid .cell.tdy:not(.sel){--cbg:color-mix(in srgb,var(--acc) 22%,var(--tile));--cbs:none}
 :root[data-cell=big] .grid .cell.tdy .bigd{color:var(--acc)!important;opacity:.55!important}
 #igate{position:fixed;inset:0;z-index:999;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:28px;text-align:center}
 #igate[hidden]{display:none}
@@ -1330,7 +1329,10 @@ let lt=null;
 function ensureLater(a,b){if(!hasGoogle()||busy||!cals||!navigator.onLine||covered(a,b))return;clearTimeout(lt);lt=setTimeout(async()=>{if(busy)return;busy=true;try{await pull(a-60,b+120);saveData()}catch(e){const[st,m,bb,l]=errMsg(e);setG(st,m,bb,l)}finally{busy=false;render()}},500)}
 window.addEventListener('online',()=>syncAll());
 window.addEventListener('offline',()=>setG('off','אין אינטרנט. מוצגים הנתונים השמורים במכשיר.'));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(LS.get('gpend',0))return waitLink();if(hasGoogle()&&Date.now()-G.at>10*60000)syncAll()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(LS.get('gpend',0))return waitLink();if(hasGoogle()&&Date.now()-G.at>20000)syncAll()});
+// סנכרון אוטומטי: כל דקה וחצי כשהאפליקציה פתוחה, וגם כשחוזרים אליה
+setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine&&hasGoogle()&&!busy&&Date.now()-G.at>85000)syncAll()},15000);
+window.addEventListener('focus',()=>{if(hasGoogle()&&navigator.onLine&&Date.now()-G.at>20000)syncAll()});
 
 /* ================= start ================= */
 render();fontWait();
