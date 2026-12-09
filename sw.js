@@ -1,6 +1,6 @@
 // לוח שנה – שומר את האפליקציה בטלפון כדי שתיפתח מיד, גם בלי אינטרנט.
 // האירועים עצמם נשמרים בזיכרון של הדפדפן (localStorage), לא כאן.
-const CACHE = "luach-v35";
+const CACHE = "luach-v36";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
@@ -89,12 +89,17 @@ function hdNow(now = new Date()) {
   return { short: dn, month: m, title: HD_Q(dn) + ' ' + m, sub: (night ? 'ליל ' + W[wd] : (wd === 6 ? 'שבת' : 'יום ' + W[wd])) + ' · ' + HD_Q(HD_GEM(y)) + ' · ' + greg, key: dn + m + y };
 }
 async function hdBadge(t, mo) {
-  // הסמל בשורה העליונה: היום בגדול, ומתחתיו החודש בקטן
+  // הסמל בשורה העליונה, כמו באפליקציות לוח עבריות: היום גדול וממלא את רוב הגובה, ומתחתיו החודש לכל הרוחב
   const S = 96, c = new OffscreenCanvas(S, S), x = c.getContext('2d');
   x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.direction = 'rtl';
-  const fit = (str, f, w, wt) => { x.font = wt + ' ' + f + 'px sans-serif'; while (x.measureText(str).width > w && f > 12) { f -= 1; x.font = wt + ' ' + f + 'px sans-serif'; } return f; };
-  fit(t, 62, S - 4, '900'); x.fillText(t, S / 2, 56);
-  if (mo) { fit(mo, 34, S - 2, '700'); x.fillText(mo, S / 2, 92); }
+  const F = (wt, f) => wt + ' ' + f + 'px "Rubik","Noto Sans Hebrew",sans-serif';
+  const draw = (str, f, wt, base, maxW, stretch) => {
+    x.font = F(wt, f); const w = x.measureText(str).width; let sx = 1;
+    if (w > maxW) sx = maxW / w; else if (stretch) sx = Math.min(maxW / w, 1.6);
+    x.save(); x.translate(S / 2, base); x.scale(sx, 1); x.fillText(str, 0, 0); x.restore();
+  };
+  if (mo) { draw(t, 74, '900', 62, S - 2, false); draw(mo, 38, '800', 94, S, true); }
+  else draw(t, 96, '900', 82, S - 2, false);
   const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); let s = '';
   for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
   return 'data:image/png;base64,' + btoa(s);
@@ -103,7 +108,7 @@ async function hdShow(force) {
   const h = hdNow(), old = (await self.registration.getNotifications({ tag: 'hebdate' }))[0];
   if (!force && old && old.data && old.data.key === h.key + h.sub) return;
   let badge; try { badge = await hdBadge(h.short, h.month); } catch (_) { badge = './icon-192.png'; }
-  await self.registration.showNotification(h.title, { tag: 'hebdate', body: h.sub, badge, icon: './icon-192.png', silent: true, renotify: false, requireInteraction: true, data: { key: h.key + h.sub + 'v2', hd: 1 } });
+  await self.registration.showNotification(h.title, { tag: 'hebdate', body: h.sub, badge, icon: './icon-192.png', silent: true, renotify: false, requireInteraction: true, data: { key: h.key + h.sub + 'v3', hd: 1, v: 3 } });
 }
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) {}
