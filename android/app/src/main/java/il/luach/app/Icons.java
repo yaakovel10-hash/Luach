@@ -16,12 +16,13 @@ final class Icons {
         try {
             LocalDate d = Heb.hebDayNow(Store.lat(c), Store.lon(c));
             int day = (Integer) Heb.hebOf(d)[0];
-            int cur = Store.prefs(c).getInt("icon", 1);
-            if (day == cur) return;
+            String key = Heb.dow(d) + "_" + Math.min(day, 30);
+            String cur = Store.prefs(c).getString("iconKey", "0_1");
+            if (key.equals(cur)) return;
             PackageManager pm = c.getPackageManager();
-            pm.setComponentEnabledSetting(new ComponentName(c, c.getPackageName() + ".D" + day), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
-            pm.setComponentEnabledSetting(new ComponentName(c, c.getPackageName() + ".D" + cur), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
-            Store.prefs(c).edit().putInt("icon", day).apply();
+            pm.setComponentEnabledSetting(new ComponentName(c, c.getPackageName() + ".I" + key), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+            pm.setComponentEnabledSetting(new ComponentName(c, c.getPackageName() + ".I" + cur), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            Store.prefs(c).edit().putString("iconKey", key).apply();
         } catch (Exception ignored) {}
     }
 }
