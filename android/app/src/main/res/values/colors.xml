@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_bg">#2B52D6</color>
+    <color name="w_bg">#F21C1D22</color>
+    <color name="w_tile">#2A2B31</color>
+    <color name="w_ink">#FDFDFF</color>
+    <color name="w_mute">#98999E</color>
+    <color name="w_acc">#19A9F0</color>
+    <color name="w_sat">#FC6C64</color>
+    <color name="w_fri">#3B84D9</color>
+</resources>

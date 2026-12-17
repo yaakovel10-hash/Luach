@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/w_bg" android:layoutDirection="rtl" android:paddingTop="10dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="10dp">
+    <TextView android:id="@+id/big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/w_ink" android:textSize="40sp" android:textStyle="bold" android:includeFontPadding="false"/>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="12dp">
+      <TextView android:id="@+id/l1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/w_ink" android:textSize="16sp" android:textStyle="bold"/>
+      <TextView android:id="@+id/l2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/w_mute" android:textSize="14sp"/>
+    </LinearLayout>
+    <FrameLayout android:id="@+id/add" android:layout_width="56dp" android:layout_height="34dp" android:background="@drawable/w_pill"><ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_add"/></FrameLayout>
+  </LinearLayout>
+  <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp">
+    <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingBottom="8dp" android:clipToPadding="false"/>
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="@color/w_mute" android:textSize="15sp"/>
+  </FrameLayout>
+</LinearLayout>

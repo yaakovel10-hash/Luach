@@ -1,0 +1,26 @@
+name: בניית אפליקציית אנדרואיד
+on:
+  push:
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Build
+        working-directory: android
+        env: { VCODE: '${{ github.run_number }}' }
+        run: gradle assembleRelease --no-daemon --stacktrace
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk luach.apk
+          gh release delete app --yes --cleanup-tag || true
+          gh release create app luach.apk --title "לוח שנה – אפליקציה (גרסה ${{ github.run_number }})" --notes "להורדה: luach.apk" --latest

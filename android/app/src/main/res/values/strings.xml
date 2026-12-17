@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">לוח שנה</string>
+    <string name="w_agenda">לוח – רשימה</string>
+    <string name="w_month">לוח – חודש</string>
+    <string name="w_week">לוח – שבוע</string>
+    <string name="w_day">לוח – היום</string>
+    <string name="w_count">ספירה לאחור</string>
+    <string name="w_zmanim">זמני היום</string>
+    <string name="w_tasks">משימות</string>
+</resources>

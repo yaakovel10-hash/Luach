@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'il.luach.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'il.luach.app'
+        minSdk 26
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('VCODE') ?: '1')
+        versionName '1.' + (System.getenv('VCODE') ?: '1')
+    }
+    signingConfigs {
+        release {
+            storeFile file('luach.jks')
+            storePassword 'luach12345'
+            keyAlias 'luach'
+            keyPassword 'luach12345'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
