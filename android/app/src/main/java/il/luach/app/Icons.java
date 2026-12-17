@@ -15,8 +15,14 @@ final class Icons {
         if (MainActivity.visible) return; // מחליפים רק כשהאפליקציה ברקע, כדי לא לסגור אותה באמצע
         try {
             LocalDate d = Heb.hebDayNow(Store.lat(c), Store.lon(c));
-            int day = (Integer) Heb.hebOf(d)[0];
-            String key = Heb.dow(d) + "_" + Math.min(day, 30);
+            String key;
+            if ("greg".equals(Store.data(c).optString("iconMode", "heb"))) {
+                LocalDate t = Heb.today();
+                key = "g" + Heb.dow(t) + "_" + t.getDayOfMonth();
+            } else {
+                int day = (Integer) Heb.hebOf(d)[0];
+                key = Heb.dow(d) + "_" + Math.min(day, 30);
+            }
             String cur = Store.prefs(c).getString("iconKey", "0_1");
             if (key.equals(cur)) return;
             PackageManager pm = c.getPackageManager();

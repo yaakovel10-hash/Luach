@@ -851,6 +851,7 @@ function openSettings(){
   closeDrawer();const em=LS.get('email','');
   openSheet('<h2>הגדרות'+X+'</h2>'+
   '<div class="f"><span>התראה עם התאריך העברי</span><div class="palsw" id="hdsw"><button data-h="1">מוצגת</button><button data-h="0">כבויה</button></div></div>'+
+  (NATIVE?'<div class="f"><span>אייקון האפליקציה</span><div class="palsw" id="icsw"><button data-ic="heb">תאריך עברי</button><button data-ic="greg">תאריך לועזי</button></div></div>':'')+
   (NATIVE?'<div class="f"><span>תזכורת לפני אירוע</span><div class="palsw" id="remsw">'+[[0,'בזמן'],[10,'10 דק׳'],[30,'30 דק׳'],[60,'שעה'],[-1,'בלי']].map(([v,n])=>'<button data-rem="'+v+'">'+n+'</button>').join('')+'</div></div>':'')+
   '<div class="f fcon"><span>ניגודיות המשבצות</span><div class="conrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><input type="range" class="consl" id="consl" min="0" max="100" step="1" value="'+(+LS.get('con',0)||0)+'" style="--p:'+(+LS.get('con',0)||0)+'"><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><output id="conv">'+(+LS.get('con',0)||0)+'%</output></div></div>'+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
@@ -866,6 +867,8 @@ function openSettings(){
   '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. אחרי התחברות אחת לגוגל החיבור נשאר קבוע.</p>'+
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
   {const c=sh.querySelector('#consl'),pk=v=>ov.classList.toggle('peek',v);c.addEventListener('pointerdown',()=>pk(true));c.addEventListener('touchstart',()=>pk(true),{passive:true});['pointerup','pointercancel','touchend','touchcancel','change'].forEach(t=>c.addEventListener(t,()=>setTimeout(()=>pk(false),350)));c.oninput=()=>{document.documentElement.style.setProperty('--con',c.value/100);c.style.setProperty('--p',c.value);sh.querySelector('#conv').textContent=c.value+'%';LS.set('con',+c.value)}}
+  const icMark=()=>sh.querySelectorAll('#icsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ic===LS.get('icmode','heb'))));icMark();
+  sh.querySelectorAll('#icsw button').forEach(b=>b.onclick=()=>{LS.set('icmode',b.dataset.ic);icMark();pushNative()});
   const remMark=()=>sh.querySelectorAll('#remsw button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.rem===LS.get('rem',10))));remMark();
   sh.querySelectorAll('#remsw button').forEach(b=>b.onclick=()=>{LS.set('rem',+b.dataset.rem);remMark();pushNative()});
   const bfMark=()=>sh.querySelectorAll('#bfsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bf===(document.documentElement.dataset.bigfit==='cap'?'cap':'full'))));bfMark();
@@ -1452,7 +1455,7 @@ function nativePayload(){
     days.push({g:isoRd(rd),w:dow(rd),hd:gem(h.d),hm:hmName(h.m,h.y),hy:gem(h.y),r:dow(rd)===6||yt?1:0,yt:yt?1:0,fs:fs?fs.n:'',it:its.slice(0,6).map(i=>[i.k,i.t,i.tm||''])});
   }
   const L=typeof zLoc==='function'?zLoc():{n:'ירושלים',lat:31.778,lon:35.235};
-  return {v:1,at:Date.now(),mode:S.mode,city:L,zsel:LS.get('zsel',ZDEF),rem:LS.get('rem',10),
+  return {v:1,at:Date.now(),mode:S.mode,iconMode:LS.get('icmode','heb'),city:L,zsel:LS.get('zsel',ZDEF),rem:LS.get('rem',10),
     tasks:tasks.filter(t=>t.pend!=='delete').map(t=>({id:t.id,t:t.t,due:t.due,done:t.done})),days};
 }
 function nativeOps(){if(!NATIVE)return;try{const a=JSON.parse(LuachNative.takeOps()||'[]');let ch=false;for(const o of a){const t=tasks.find(x=>x.id===o.id);if(t&&t.done!==!!o.done){t.done=!!o.done;t.upd=Date.now();if(t.pend!=='create')t.pend='patch';ch=true}}if(ch){saveTasks();render();syncTasks()}}catch(e){}}

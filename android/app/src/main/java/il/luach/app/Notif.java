@@ -72,7 +72,10 @@ final class Notif {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(0xFFFFFFFF);
         p.setTextAlign(Paint.Align.CENTER);
-        p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        p.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD));
+        p.setStyle(Paint.Style.FILL_AND_STROKE);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStrokeWidth(5f);
         p.setTextSize(70);
         float w = p.measureText(day);
         cv.save();
@@ -80,6 +83,7 @@ final class Notif {
         cv.drawText(day, S / 2f, 60, p);
         cv.restore();
         p.setTextSize(36);
+        p.setStrokeWidth(3.5f);
         float mw = p.measureText(month);
         cv.save();
         cv.scale(Math.min((float) S / mw, 1.6f), 1, S / 2f, 0);
