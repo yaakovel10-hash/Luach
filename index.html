@@ -66,6 +66,27 @@ h1,h2,h3,.card .tx b,.dph small,.empty b,.spanb b,.mi .tx,.sh h2{text-wrap-style
 #igbtn{width:100%;border:0;border-radius:999px;padding:16px;font:inherit;font-size:18px;font-weight:700;background:var(--acc);color:#fff}
 #igsteps{text-align:start;background:var(--tile);border-radius:20px;padding:16px 36px 16px 16px;margin:0;line-height:2;font-size:16px}
 #igok{font-size:18px;line-height:1.7}
+.tadd{display:flex;gap:8px;margin-bottom:12px}
+.tadd #tin{flex:1;min-width:0}
+.tadd input{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:0;background:var(--card);color:var(--ink)}
+.tadd #tdue{width:120px;padding:12px 6px}
+.tadd .pr{width:48px;border-radius:14px;font-size:24px;padding:0}
+.trow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.tck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--acc);background:none;padding:0;position:relative}
+.trow.dn .tck,.card.tdn .tck{background:var(--acc)}
+.card.task .tck{margin-inline-end:4px}.card.tdn b{text-decoration:line-through;opacity:.6}
+.card.tdn .tck::after{content:'';position:absolute;left:7px;top:3px;width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.trow.dn .tck::after{content:'';position:absolute;left:7px;top:3px;width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.ttx{flex:1;min-width:0}.ttx b{display:block;font-weight:500;font-size:16px}.ttx small{color:var(--mute);font-size:13px}.ttx small.late{color:var(--sat)}
+.trow.dn .ttx b{text-decoration:line-through;color:var(--mute)}
+.tdel{flex:none;border:0;background:none;color:var(--mute);font-size:22px;width:32px;height:32px}
+.tdone summary{padding:12px 4px;color:var(--mute);cursor:pointer}
+.tempty{text-align:center;color:var(--mute);padding:18px 0}
+:root.native .f:has(#hdsw){display:none}
+.zsel{background:var(--card);border-radius:18px;padding:4px 16px;margin:12px 0}
+.zsel summary{padding:12px 0;font-weight:600;cursor:pointer}
+.zsr{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:16px}
+.zsr input{width:22px;height:22px;accent-color:var(--acc)}
 /* סליידר ניגודיות: המשבצות בולטות יותר מהרקע, והכתב בהתאם */
 :root{--con:0}
 :root[data-cell=big] .grid .cell:not(.out) .bigd{opacity:calc(.17 + var(--con)*.28)}
@@ -79,6 +100,7 @@ h1,h2,h3,.card .tx b,.dph small,.empty b,.spanb b,.mi .tx,.sh h2{text-wrap-style
   var sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true,
       phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var dev=false;try{dev=localStorage.getItem('luach.dev')==='1'||/[?&]dev\b/.test(location.search)}catch(e){}
+  if(/LuachApp/.test(navigator.userAgent))sa=true;
   if(sa||!phone||dev)return;
   document.documentElement.classList.add('gated');
   var ev=null,done=false;
@@ -384,9 +406,10 @@ body.selmode .spanb{top:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
     <button class="mi" data-v="day"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4"/></svg><span class="tx">יום</span></button>
     <button class="mi" data-v="agenda"><svg class="i" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2"/></svg><span class="tx">לוח זמנים</span></button>
   </div>
+  <button class="mi" id="tasksbtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.5 2.5 5-5.2"/></svg><span class="tx">משימות<small id="taskcnt"></small></span></button>
   <hr class="dv">
   <div class="drh">מה להציג</div>
-  <button class="mi fsw" data-f="hol" role="switch" aria-checked="true"><span class="fdot" style="background:var(--sat)"></span><span class="tx">חגים</span><span class="sw"></span></button><button class="mi fsw" data-f="minor" role="switch" aria-checked="true"><span class="fdot" style="background:var(--sat)"></span><span class="tx">מועדים וימי זיכרון</span><span class="sw"></span></button><button class="mi fsw" data-f="fast" role="switch" aria-checked="true"><span class="fdot" style="background:var(--mute)"></span><span class="tx">צומות</span><span class="sw"></span></button><button class="mi fsw" data-f="rc" role="switch" aria-checked="true"><span class="fdot" style="background:var(--mute)"></span><span class="tx">ראשי חודשים</span><span class="sw"></span></button><button class="mi fsw" data-f="bday" role="switch" aria-checked="true"><span class="fdot" style="background:var(--bd)"></span><span class="tx">ימי הולדת</span><span class="sw"></span></button><button class="mi fsw" data-f="ev" role="switch" aria-checked="true"><span class="fdot" style="background:var(--acc)"></span><span class="tx">האירועים שלי</span><span class="sw"></span></button>
+  <button class="mi fsw" data-f="hol" role="switch" aria-checked="true"><span class="fdot" style="background:var(--sat)"></span><span class="tx">חגים</span><span class="sw"></span></button><button class="mi fsw" data-f="minor" role="switch" aria-checked="true"><span class="fdot" style="background:var(--sat)"></span><span class="tx">מועדים וימי זיכרון</span><span class="sw"></span></button><button class="mi fsw" data-f="fast" role="switch" aria-checked="true"><span class="fdot" style="background:var(--mute)"></span><span class="tx">צומות</span><span class="sw"></span></button><button class="mi fsw" data-f="rc" role="switch" aria-checked="true"><span class="fdot" style="background:var(--mute)"></span><span class="tx">ראשי חודשים</span><span class="sw"></span></button><button class="mi fsw" data-f="bday" role="switch" aria-checked="true"><span class="fdot" style="background:var(--bd)"></span><span class="tx">ימי הולדת</span><span class="sw"></span></button><button class="mi fsw" data-f="ev" role="switch" aria-checked="true"><span class="fdot" style="background:var(--acc)"></span><span class="tx">האירועים שלי</span><span class="sw"></span></button><button class="mi fsw" data-f="task" role="switch" aria-checked="true"><span class="fdot" style="background:var(--acc)"></span><span class="tx">משימות</span><span class="sw"></span></button>
   <hr class="dv">
   <button class="mi" id="hebsw" role="switch" aria-checked="false"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><text x="12" y="16.6" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none">א</text></svg><span class="tx">תאריך עברי</span><span class="sw"></span></button>
   <button class="mi" id="gacc"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M6.5 18.2c1.3-2.2 3.2-3.2 5.5-3.2s4.2 1 5.5 3.2"/></svg><span class="tx">יומן גוגל<small id="stat">לא מחובר</small></span><span class="gdot" id="gdot"></span></button>
@@ -457,6 +480,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('luach.'+k);return v?JSON.pa
 const now=new Date();const TODAY=rdFromYMD(now.getFullYear(),now.getMonth()+1,now.getDate());
 const S=Object.assign({mode:'heb',view:'month',f:{rc:true,minor:true,bday:true}},LS.get('ui',{}));S.open=S.view==='month';
 S.cursor=TODAY;S.sel=TODAY;
+let tasks=LS.get('tasks',[]);   // משימות (Google Tasks)
 let local=LS.get('local',[]);      // events made on this device (+ delete marks for Google events)
 let gev=LS.get('gev',[]);          // cached Google events
 let G=Object.assign({at:0,wins:[]},LS.get('g',{}));
@@ -502,6 +526,7 @@ function itemsFor(rd){
   for(const h of holOn(rd)){if(!F(h.k))continue;out.push({k:h.k,t:h.n,o:0})}
   const X=evIndex();for(const e of (X.day.get(rd)||[]).concat(X.rec)){if(!sameAnniv(e,rd))continue;if(e.type==='bday'?!F('bday'):!F('ev'))continue;
     out.push({k:e.type==='bday'?'bday':'ev',t:e.title,e,tm:e.allDay?'':e.t1,o:e.type==='bday'?1:(e.allDay?2:3),pend:!!e.pending})}
+  if(F('task'))for(const t of tasksOn(rd))out.push({k:'task',t:t.t,task:t,o:4});
   return out.sort((a,b)=>a.o-b.o||(a.tm||'').localeCompare(b.tm||''));
 }
 const chipCls=it=>'ch '+(it.k==='hol'?'hol':it.k==='minor'?'minor':it.k==='fast'?'fast':it.k==='rc'?'rc':it.k==='bday'?'bday':'')+(it.pend?' pend':'');
@@ -689,7 +714,7 @@ function cardSub(it){
     if(it.k==='bday')t='יום הולדת';return t}
   return it.k==='fast'?'צום':it.k==='rc'?'ראש חודש':it.k==='hol'?'חג':'מועד';
 }
-function card(it){return '<button class="card '+it.k+(it.pend?' pend':'')+'" '+(it.e?'data-eid="'+esc(it.e.id)+'"':'tabindex="-1"')+'>'+icFor(it.k,it.t)+'<span class="tx"><b>'+esc(it.t)+'</b><small>'+esc(cardSub(it))+'</small></span></button>'}
+function card(it){if(it.task)return '<div class="card task'+(it.task.done?' tdn':'')+'"><button class="tck" data-tchk="'+it.task.id+'" aria-label="סימון"></button><span class="tx"><b>'+esc(it.t)+'</b><small>משימה</small></span></div>';return '<button class="card '+it.k+(it.pend?' pend':'')+'" '+(it.e?'data-eid="'+esc(it.e.id)+'"':'tabindex="-1"')+'>'+icFor(it.k,it.t)+'<span class="tx"><b>'+esc(it.t)+'</b><small>'+esc(cardSub(it))+'</small></span></button>'}
 function dayPane(rd){
   const its=itemsFor(rd);const big=S.mode==='heb'?gem(hebFromRD(rd).d):String(ymd(rd)[2]);
   const alt=S.mode==='heb'?ymd(rd)[2]+' ב'+GM[ymd(rd)[1]-1]:gem(hebFromRD(rd).d)+' '+hmName(hebFromRD(rd).m,hebFromRD(rd).y);
@@ -741,7 +766,8 @@ function zHtml(rd){
 }
 function openZ(rd){
   const [y,m,d]=ymd(rd);
-  openSheet('<h2>זמני היום · '+gem(hebFromRD(rd).d)+' '+hmName(hebFromRD(rd).m,hebFromRD(rd).y)+X+'</h2><div id="zb">'+zHtml(rd)+'</div>');
+  openSheet('<h2>זמני היום · '+gem(hebFromRD(rd).d)+' '+hmName(hebFromRD(rd).m,hebFromRD(rd).y)+X+'</h2><div id="zb">'+zHtml(rd)+'</div>'+(NATIVE?zSelHtml():''));
+  sh.querySelectorAll('[data-zk]').forEach(c=>c.onchange=()=>{LS.set('zsel',[...sh.querySelectorAll('[data-zk]:checked')].map(x=>x.dataset.zk));pushNative()});
   const bind=()=>{const s=sh.querySelector('#zloc');if(!s)return;s.onchange=()=>{
     if(s.value==='gps'){if(!navigator.geolocation){alert('אין גישה למיקום');return}
       navigator.geolocation.getCurrentPosition(p=>{LS.set('zloc',{n:'המיקום שלי',lat:p.coords.latitude,lon:p.coords.longitude,my:1});sh.querySelector('#zb').innerHTML=zHtml(rd);bind()},()=>{alert('לא הצלחתי לקבל מיקום. צריך לאשר גישה למיקום.');sh.querySelector('#zb').innerHTML=zHtml(rd);bind()},{enableHighAccuracy:false,timeout:15000,maximumAge:864e5});return}
@@ -825,6 +851,7 @@ function openSettings(){
   closeDrawer();const em=LS.get('email','');
   openSheet('<h2>הגדרות'+X+'</h2>'+
   '<div class="f"><span>התראה עם התאריך העברי</span><div class="palsw" id="hdsw"><button data-h="1">מוצגת</button><button data-h="0">כבויה</button></div></div>'+
+  (NATIVE?'<div class="f"><span>תזכורת לפני אירוע</span><div class="palsw" id="remsw">'+[[0,'בזמן'],[10,'10 דק׳'],[30,'30 דק׳'],[60,'שעה'],[-1,'בלי']].map(([v,n])=>'<button data-rem="'+v+'">'+n+'</button>').join('')+'</div></div>':'')+
   '<div class="f fcon"><span>ניגודיות המשבצות</span><div class="conrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><input type="range" class="consl" id="consl" min="0" max="100" step="1" value="'+(+LS.get('con',0)||0)+'" style="--p:'+(+LS.get('con',0)||0)+'"><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><output id="conv">'+(+LS.get('con',0)||0)+'%</output></div></div>'+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
   '<div class="f"><span>התאריך הגדול כשהלוח פרוס</span><div class="palsw" id="bfsw"><button data-bf="full">מתוח עד למעלה</button><button data-bf="cap">בלי מתיחה</button></div></div>'+
@@ -839,6 +866,8 @@ function openSettings(){
   '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. אחרי התחברות אחת לגוגל החיבור נשאר קבוע.</p>'+
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
   {const c=sh.querySelector('#consl'),pk=v=>ov.classList.toggle('peek',v);c.addEventListener('pointerdown',()=>pk(true));c.addEventListener('touchstart',()=>pk(true),{passive:true});['pointerup','pointercancel','touchend','touchcancel','change'].forEach(t=>c.addEventListener(t,()=>setTimeout(()=>pk(false),350)));c.oninput=()=>{document.documentElement.style.setProperty('--con',c.value/100);c.style.setProperty('--p',c.value);sh.querySelector('#conv').textContent=c.value+'%';LS.set('con',+c.value)}}
+  const remMark=()=>sh.querySelectorAll('#remsw button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.rem===LS.get('rem',10))));remMark();
+  sh.querySelectorAll('#remsw button').forEach(b=>b.onclick=()=>{LS.set('rem',+b.dataset.rem);remMark();pushNative()});
   const bfMark=()=>sh.querySelectorAll('#bfsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bf===(document.documentElement.dataset.bigfit==='cap'?'cap':'full'))));bfMark();
   sh.querySelectorAll('#bfsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.bf;if(v==='cap')document.documentElement.dataset.bigfit='cap';else delete document.documentElement.dataset.bigfit;LS.set('bigfit',v);bfMark()});
   const hdMark=()=>sh.querySelectorAll('#hdsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h===(LS.get('hd',0)?'1':'0'))));hdMark();
@@ -1238,9 +1267,10 @@ async function login(){
 }
 async function redirectBack(){if(!LS.get('redir',0))return;LS.set('redir',0);try{await loadFB()}catch(e){return}const a=fbAuth();if(!a)return;
   a.getRedirectResult().then(r=>{if(r&&keepTok(r.credential)){if(r.user&&r.user.email)LS.set('email',r.user.email);syncAll()}}).catch(e=>{const[st,m,b]=errMsg(e);setG(st,m,b)})}
-async function gf(path,opt={}){
+async function gf(path,opt={}){return gfu(API+path,opt)}
+async function gfu(url,opt={}){
   const t=await getTok();if(!t)throw Object.assign(new Error('token'),{code:'token'});
-  let r;try{r=await fetch(API+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}}))}catch(e){throw Object.assign(new Error('net'),{code:'net'})}
+  let r;try{r=await fetch(url,Object.assign({},opt,{headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}}))}catch(e){throw Object.assign(new Error('net'),{code:'net'})}
   if(r.status===204)return null;const j=await r.json().catch(()=>({}));
   if(!r.ok){if(r.status===401)LS.set('tok',null);const e=new Error((j.error&&j.error.message)||('http '+r.status));e.status=r.status;e.reason=j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason;if(r.status===401)e.code='token';throw e}
   return j;
@@ -1328,7 +1358,7 @@ async function syncAll(manual){
   if(!tok()){if(!manual){const[st,m,b]=errMsg({code:'token'});setG(st,m,b);return}
     try{if(!await login())return}catch(e){const[st,m,b,l]=errMsg(e);setG(st,m,b,l);return}}
   busy=true;setG('busy','');
-  try{await loadCals();await flush();const[a,b]=visibleRange();if(manual)G.wins=[];await pull(Math.min(a,TODAY)-60,Math.max(b,TODAY)+400);G.at=Date.now();saveData();setG('ok','מחובר ליומן גוגל')}
+  try{await loadCals();await flush();const[a,b]=visibleRange();if(manual)G.wins=[];await pull(Math.min(a,TODAY)-60,Math.max(b,TODAY)+400);G.at=Date.now();saveData();setG('ok','מחובר ליומן גוגל');syncTasks()}
   catch(e){cals=null;const[st,m,b,l]=errMsg(e);setG(st,m,b,l)}
   finally{busy=false;render()}
 }
@@ -1359,6 +1389,86 @@ if('serviceWorker' in navigator){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
   window.addEventListener('load',()=>{if(LS.get('hd',0)&&window.Notification&&Notification.permission==='granted')setTimeout(()=>{swMsg({type:'hdshow'});hdSub()},2500)});
 }
+
+
+/* ================= משימות (מסונכרנות עם Google Tasks) ================= */
+const TAPI='https://tasks.googleapis.com/tasks/v1';
+const tid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function isoRd(rd){const[y,m,d]=ymd(rd);return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function saveTasks(){LS.set('tasks',tasks);const n=tasks.filter(t=>!t.done&&t.pend!=='delete').length;const c=$('taskcnt');if(c)c.textContent=n?n+' פתוחות':'';pushNative()}
+function tasksOn(rd){const iso=isoRd(rd);return tasks.filter(t=>t.due===iso&&t.pend!=='delete')}
+function taskAdd(t,due){if(!t.trim())return;tasks.unshift({id:tid(),gid:'',t:t.trim(),due:due||'',done:false,upd:Date.now(),pend:'create'});saveTasks();render();syncTasks()}
+function taskToggle(id,v){const t=tasks.find(x=>x.id===id);if(!t)return;t.done=v==null?!t.done:!!v;t.upd=Date.now();if(t.pend!=='create')t.pend='patch';saveTasks();render();syncTasks()}
+function taskDel(id){const t=tasks.find(x=>x.id===id);if(!t)return;if(!t.gid)tasks=tasks.filter(x=>x!==t);else t.pend='delete';saveTasks();render();syncTasks()}
+let tBusy=false;
+async function syncTasks(){
+  if(tBusy||!navigator.onLine||!hasGoogle()||!tok())return;tBusy=true;
+  try{
+    for(const t of tasks.slice()){
+      const body=JSON.stringify({title:t.t,status:t.done?'completed':'needsAction',due:t.due?t.due+'T00:00:00.000Z':null});
+      if(t.pend==='create'){const j=await gfu(TAPI+'/lists/@default/tasks',{method:'POST',body});t.gid=j.id;t.pend=''}
+      else if(t.pend==='patch'&&t.gid){await gfu(TAPI+'/lists/@default/tasks/'+t.gid,{method:'PATCH',body});t.pend=''}
+      else if(t.pend==='delete'){if(t.gid)await gfu(TAPI+'/lists/@default/tasks/'+t.gid,{method:'DELETE'}).catch(e=>{if(e.status!==404)throw e});tasks=tasks.filter(x=>x!==t)}
+    }
+    const j=await gfu(TAPI+'/lists/@default/tasks?showCompleted=true&showHidden=true&maxResults=100');
+    const keep=tasks.filter(t=>t.pend),seen=new Set(keep.map(t=>t.gid).filter(Boolean));
+    const remote=(j.items||[]).filter(x=>x.title&&!seen.has(x.id)).map(x=>{const old=tasks.find(t=>t.gid===x.id);return{id:old?old.id:tid(),gid:x.id,t:x.title,due:(x.due||'').slice(0,10),done:x.status==='completed',upd:Date.parse(x.updated)||0,pend:''}});
+    tasks=keep.concat(remote);LS.set('tscope',1);saveTasks();render();if(sh.querySelector('#tlist'))drawTasks();
+  }catch(e){if(e.status===403||e.status===401){LS.set('tscope',0);if(sh.querySelector('#tlist'))drawTasks()}}
+  finally{tBusy=false}
+}
+function drawTasks(){
+  const L=sh.querySelector('#tlist');if(!L)return;
+  const open=tasks.filter(t=>!t.done&&t.pend!=='delete'),done=tasks.filter(t=>t.done&&t.pend!=='delete');
+  const dl=t=>{if(!t.due)return '';const rd=rdIso(t.due);return '<small class="'+(rd<TODAY&&!t.done?'late':'')+'">'+(rd===TODAY?'היום':rd===TODAY+1?'מחר':ymd(rd)[2]+' ב'+GM[ymd(rd)[1]-1])+' · '+gem(hebFromRD(rd).d)+' '+hmName(hebFromRD(rd).m,hebFromRD(rd).y)+'</small>'};
+  const row=t=>'<div class="trow'+(t.done?' dn':'')+'"><button class="tck" data-tt="'+t.id+'" aria-label="סימון"></button><span class="ttx"><b>'+esc(t.t)+'</b>'+dl(t)+'</span><button class="tdel" data-td="'+t.id+'" aria-label="מחיקה">×</button></div>';
+  L.innerHTML=(open.length?open.map(row).join(''):'<p class="tempty">אין משימות פתוחות 🎉</p>')+(done.length?'<details class="tdone"><summary>בוצעו ('+done.length+')</summary>'+done.map(row).join('')+'</details>':'')
+    +(hasGoogle()&&LS.get('tscope',1)===0?'<p class="note">כדי לסנכרן עם Google Tasks צריך לחבר מחדש את יומן גוגל (בתפריט ☰).</p>':'');
+  L.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{taskToggle(b.dataset.tt);drawTasks()});
+  L.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{taskDel(b.dataset.td);drawTasks()});
+}
+function openTasks(focus){
+  openSheet('<h2>משימות'+X+'</h2><form class="tadd" id="tadd"><input id="tin" placeholder="משימה חדשה" autocomplete="off"><input type="date" id="tdue" aria-label="תאריך"><button class="pr" aria-label="הוספה">+</button></form><div id="tlist"></div>');
+  sh.querySelector('#tadd').onsubmit=e=>{e.preventDefault();const i=sh.querySelector('#tin');taskAdd(i.value,sh.querySelector('#tdue').value);i.value='';drawTasks();i.focus()};
+  drawTasks();if(focus)setTimeout(()=>sh.querySelector('#tin').focus(),250);syncTasks();
+}
+$('tasksbtn').onclick=()=>{closeDrawer&&closeDrawer();openTasks()};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tchk]');if(b){e.preventDefault();e.stopPropagation();taskToggle(b.dataset.tchk)}},true);
+
+
+function zSelHtml(){const sel=LS.get('zsel',ZDEF);return '<details class="zsel"><summary>אילו זמנים יופיעו בווידג׳ט</summary>'+ZKEYS.map(([k,n])=>'<label class="zsr"><input type="checkbox" data-zk="'+k+'"'+(sel.includes(k)?' checked':'')+'><span>'+n+'</span></label>').join('')+'<p class="note">בערב שבת וחג יופיעו גם כניסה ויציאה, ובצום תחילת הצום וסופו.</p></details>'}
+/* ================= גשר לאפליקציית האנדרואיד (וידג'טים, התראה, אייקון) ================= */
+const NATIVE=!!window.LuachNative;
+const ZKEYS=[['alot','עלות השחר 16.1°'],['alot72','עלות השחר 72 דק׳'],['misheyakir','משיכיר 11.5°'],['netz','נץ החמה'],['shma_mga','סוף ק״ש מג״א 72'],['shma','סוף ק״ש גר״א'],['tfila_mga','סוף תפילה מג״א 72'],['tfila','סוף תפילה גר״א'],['chatzot','חצות'],['mg','מנחה גדולה'],['mk','מנחה קטנה'],['plag','פלג המנחה'],['shkia','שקיעה'],['tzeit','צאת הכוכבים 8.5°'],['tzeit72','צאת הכוכבים 72 דק׳']];
+const ZDEF=['netz','shma','tfila','chatzot','shkia','tzeit'];
+let pnT=0;
+function pushNative(){if(!NATIVE)return;clearTimeout(pnT);pnT=setTimeout(()=>{try{LuachNative.save(JSON.stringify(nativePayload()))}catch(e){console.warn(e)}},600)}
+function nativePayload(){
+  const days=[],YTre=/^(ראש השנה|יום כיפור|סוכות|שמיני עצרת|פסח|שביעי של פסח|שבועות)/;
+  for(let rd=TODAY-45;rd<=TODAY+400;rd++){
+    const its=itemsFor(rd).filter(i=>i.k!=='task');const near=rd<=TODAY+75;
+    if(!near&&!its.length)continue;const h=hebFromRD(rd),ho=holOn(rd);
+    const yt=ho.some(o=>o.k==='hol'&&YTre.test(o.n)),fs=ho.find(o=>o.k==='fast');
+    days.push({g:isoRd(rd),w:dow(rd),hd:gem(h.d),hm:hmName(h.m,h.y),hy:gem(h.y),r:dow(rd)===6||yt?1:0,yt:yt?1:0,fs:fs?fs.n:'',it:its.slice(0,6).map(i=>[i.k,i.t,i.tm||''])});
+  }
+  const L=typeof zLoc==='function'?zLoc():{n:'ירושלים',lat:31.778,lon:35.235};
+  return {v:1,at:Date.now(),mode:S.mode,city:L,zsel:LS.get('zsel',ZDEF),rem:LS.get('rem',10),
+    tasks:tasks.filter(t=>t.pend!=='delete').map(t=>({id:t.id,t:t.t,due:t.due,done:t.done})),days};
+}
+function nativeOps(){if(!NATIVE)return;try{const a=JSON.parse(LuachNative.takeOps()||'[]');let ch=false;for(const o of a){const t=tasks.find(x=>x.id===o.id);if(t&&t.done!==!!o.done){t.done=!!o.done;t.upd=Date.now();if(t.pend!=='create')t.pend='patch';ch=true}}if(ch){saveTasks();render();syncTasks()}}catch(e){}}
+// קישורים מהווידג'טים: #d=2026-12-17 / #add=2026-12-17 / #tasks / #tasknew
+function hashGo(){
+  const h=decodeURIComponent(location.hash.slice(1));if(!h)return;history.replaceState(null,'',location.pathname+location.search);
+  let m;
+  if((m=/^d=(\d{4}-\d\d-\d\d)$/.exec(h))){const rd=rdIso(m[1]);if(rd!=null){closeSheet();S.view='month';S.cursor=S.sel=rd;S.open=true;render()}}
+  else if((m=/^add=(\d{4}-\d\d-\d\d)?$/.exec(h))){const rd=m[1]?rdIso(m[1]):TODAY;S.cursor=S.sel=rd;render();openAdd(rd,rd)}
+  else if(h==='tasks')openTasks();else if(h==='tasknew')openTasks(true);
+  else if(h==='zmanim')openZ(TODAY);
+}
+window.addEventListener('hashchange',hashGo);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){nativeOps();pushNative();syncTasks()}});
+if(NATIVE)document.documentElement.classList.add('native');
+saveTasks();setTimeout(()=>{nativeOps();hashGo();pushNative()},300);
 }
 </script>
 
