@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>לוח שנה</title>
+<script>try{var th=JSON.parse(localStorage.getItem('luach.theme')||'"auto"');if(th!=='auto')document.documentElement.style.colorScheme=th}catch(e){}</script>
 <script>try{document.documentElement.style.setProperty('--con',(+JSON.parse(localStorage.getItem('luach.con')||'0')||0)/100);if(JSON.parse(localStorage.getItem('luach.bigfit')||'"full"')==='cap')document.documentElement.dataset.bigfit='cap';if(JSON.parse(localStorage.getItem('luach.mwm')||'"on"')==='off')document.documentElement.dataset.mwm='off';if(JSON.parse(localStorage.getItem('luach.mwmpos')||'"head"')==='head')document.documentElement.dataset.mwmpos='head';if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst')||'"big"')==='big')document.documentElement.dataset.cell='big';if(JSON.parse(localStorage.getItem('luach.chipst')||'"side"')==='side')document.documentElement.dataset.chip='side'}catch(e){}</script>
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)">
@@ -853,6 +854,7 @@ function openSettings(){
   '<div class="f"><span>התראה עם התאריך העברי</span><div class="palsw" id="hdsw"><button data-h="1">מוצגת</button><button data-h="0">כבויה</button></div></div>'+
   (NATIVE?'<div class="f"><span>אייקון האפליקציה</span><div class="palsw" id="icsw"><button data-ic="heb">תאריך עברי</button><button data-ic="greg">תאריך לועזי</button></div></div>':'')+
   (NATIVE?'<div class="f"><span>תזכורת לפני אירוע</span><div class="palsw" id="remsw">'+[[0,'בזמן'],[10,'10 דק׳'],[30,'30 דק׳'],[60,'שעה'],[-1,'בלי']].map(([v,n])=>'<button data-rem="'+v+'">'+n+'</button>').join('')+'</div></div>':'')+
+  '<div class="f"><span>מצב תצוגה</span><div class="palsw" id="thsw"><button data-th="auto">אוטומטי</button><button data-th="light">בהיר</button><button data-th="dark">כהה</button></div></div>'+
   '<div class="f fcon"><span>ניגודיות המשבצות</span><div class="conrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><input type="range" class="consl" id="consl" min="0" max="100" step="1" value="'+(+LS.get('con',0)||0)+'" style="--p:'+(+LS.get('con',0)||0)+'"><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><output id="conv">'+(+LS.get('con',0)||0)+'%</output></div></div>'+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
   '<div class="f"><span>התאריך הגדול כשהלוח פרוס</span><div class="palsw" id="bfsw"><button data-bf="full">מתוח עד למעלה</button><button data-bf="cap">בלי מתיחה</button></div></div>'+
@@ -867,6 +869,8 @@ function openSettings(){
   '<p class="note">כל האירועים נשמרים בטלפון ומוצגים גם בלי אינטרנט. אירוע שנוסף בלי חיבור נשלח לגוגל כשהחיבור חוזר. אחרי התחברות אחת לגוגל החיבור נשאר קבוע.</p>'+
   '<p class="note"><b>התקנה כאפליקציה:</b> בכרום: תפריט ← הוספה למסך הבית.</p>');
   {const c=sh.querySelector('#consl'),pk=v=>ov.classList.toggle('peek',v);c.addEventListener('pointerdown',()=>pk(true));c.addEventListener('touchstart',()=>pk(true),{passive:true});['pointerup','pointercancel','touchend','touchcancel','change'].forEach(t=>c.addEventListener(t,()=>setTimeout(()=>pk(false),350)));c.oninput=()=>{document.documentElement.style.setProperty('--con',c.value/100);c.style.setProperty('--p',c.value);sh.querySelector('#conv').textContent=c.value+'%';LS.set('con',+c.value)}}
+  const thMark=()=>sh.querySelectorAll('#thsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.th===LS.get('theme','auto'))));thMark();
+  sh.querySelectorAll('#thsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.th;LS.set('theme',v);document.documentElement.style.colorScheme=v==='auto'?'':v;thMark();nativeTheme()});
   const icMark=()=>sh.querySelectorAll('#icsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ic===LS.get('icmode','heb'))));icMark();
   sh.querySelectorAll('#icsw button').forEach(b=>b.onclick=()=>{LS.set('icmode',b.dataset.ic);icMark();pushNative()});
   const remMark=()=>sh.querySelectorAll('#remsw button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.rem===LS.get('rem',10))));remMark();
@@ -1440,6 +1444,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 
 function zSelHtml(){const sel=LS.get('zsel',ZDEF);return '<details class="zsel"><summary>אילו זמנים יופיעו בווידג׳ט</summary>'+ZKEYS.map(([k,n])=>'<label class="zsr"><input type="checkbox" data-zk="'+k+'"'+(sel.includes(k)?' checked':'')+'><span>'+n+'</span></label>').join('')+'<p class="note">בערב שבת וחג יופיעו גם כניסה ויציאה, ובצום תחילת הצום וסופו.</p></details>'}
+
+function nativeTheme(){if(!NATIVE||!LuachNative.theme)return;const v=LS.get('theme','auto');const dark=v==='dark'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);try{LuachNative.theme(dark)}catch(e){}}
+setTimeout(nativeTheme,200);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',nativeTheme);
 /* ================= גשר לאפליקציית האנדרואיד (וידג'טים, התראה, אייקון) ================= */
 const NATIVE=!!window.LuachNative;
 const ZKEYS=[['alot','עלות השחר 16.1°'],['alot72','עלות השחר 72 דק׳'],['misheyakir','משיכיר 11.5°'],['netz','נץ החמה'],['shma_mga','סוף ק״ש מג״א 72'],['shma','סוף ק״ש גר״א'],['tfila_mga','סוף תפילה מג״א 72'],['tfila','סוף תפילה גר״א'],['chatzot','חצות'],['mg','מנחה גדולה'],['mk','מנחה קטנה'],['plag','פלג המנחה'],['shkia','שקיעה'],['tzeit','צאת הכוכבים 8.5°'],['tzeit72','צאת הכוכבים 72 דק׳']];

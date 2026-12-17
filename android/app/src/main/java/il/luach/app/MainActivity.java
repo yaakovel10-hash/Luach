@@ -120,5 +120,19 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int version() { return 1; }
+
+        @JavascriptInterface
+        public void theme(boolean dark) {
+            runOnUiThread(() -> {
+                int bg = dark ? Color.BLACK : 0xFFFCFCFC;
+                getWindow().setStatusBarColor(bg);
+                getWindow().setNavigationBarColor(bg);
+                web.setBackgroundColor(bg);
+                if (Build.VERSION.SDK_INT >= 30 && getWindow().getInsetsController() != null) {
+                    int f = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    getWindow().getInsetsController().setSystemBarsAppearance(dark ? 0 : f, f);
+                }
+            });
+        }
     }
 }
