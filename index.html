@@ -1256,7 +1256,7 @@ function waitLink(){clearTimeout(wlT);const t0=LS.get('gpend',0);if(!t0)return;
   if(Date.now()-t0>5*60000){LS.set('gpend',0);LS.set('gsid','');setG('off','ההתחברות לגוגל לא הושלמה.','');return}
   getTok().then(t=>{if(t){LS.set('gpend',0);syncAll()}else wlT=setTimeout(waitLink,2000)}).catch(()=>{wlT=setTimeout(waitLink,3000)})}
 async function login(){
-  if(LS.get('gsrv',0)){linkGoogle();return false}
+  if(LS.get('gsrv',0)||window.LuachNative){linkGoogle();return false}
   if(!(window.firebase&&window.firebase.auth)){try{await loadFB()}catch(e){}}
   const a=fbAuth();if(!a)throw Object.assign(new Error('nofb'),{code:'nofb'});
   const p=new firebase.auth.GoogleAuthProvider();SCOPES.forEach(s=>p.addScope(s));
