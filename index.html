@@ -1248,7 +1248,7 @@ function linkGoogle(){
   const a=new Uint8Array(32);crypto.getRandomValues(a);const sid=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
   LS.set('gsid',sid);LS.set('gpend',Date.now());LS.set('tok',null);
   const hint=LS.get('email','');const url=FN+'/gcalStart?sid='+sid+(hint?'&hint='+encodeURIComponent(hint):'');
-  const w=window.open(url,'_blank');if(!w)location.href=url;
+  if(window.LuachNative){LuachNative.open(url)}else{const w=window.open(url,'_blank');if(!w)location.href=url}
   setG('busy','');waitLink();
 }
 let wlT=0;

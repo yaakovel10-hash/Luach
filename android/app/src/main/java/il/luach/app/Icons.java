@@ -12,6 +12,7 @@ final class Icons {
 
     static void apply(Context c) {
         if (!Store.data(c).optBoolean("dynIcon", true)) return;
+        if (MainActivity.visible) return; // מחליפים רק כשהאפליקציה ברקע, כדי לא לסגור אותה באמצע
         try {
             LocalDate d = Heb.hebDayNow(Store.lat(c), Store.lon(c));
             int day = (Integer) Heb.hebOf(d)[0];

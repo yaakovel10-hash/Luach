@@ -20,6 +20,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     static final String URL = "https://yaakovel10-hash.github.io/Luach/";
     static final String HOST = "yaakovel10-hash.github.io";
+    static volatile boolean visible;
     WebView web;
     GeolocationPermissions.Callback geoCb;
     String geoOrigin;
@@ -90,6 +91,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
         if (web != null) web.onResume();
     }
 
@@ -97,6 +99,8 @@ public class MainActivity extends Activity {
     protected void onPause() {
         if (web != null) web.onPause();
         super.onPause();
+        visible = false;
+        new Thread(() -> Icons.apply(getApplicationContext())).start();
     }
 
     final class Bridge {
