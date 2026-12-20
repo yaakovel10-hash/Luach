@@ -327,6 +327,8 @@ main{position:relative;z-index:0}
 .ov .sh{transform:translateY(105%);transition:transform .46s var(--ease)}.ov.on .sh{transform:none}
 .sh{background:var(--sheet);width:100%;max-width:560px;max-height:calc(var(--vvh,100vh) - var(--kb,0px) - 20px);overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
 .sh h2{margin:0 0 12px;font-size:23px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sh h2 .h2t{flex:1}
+.hsave{flex:none;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:9px 18px}
 .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--tile);display:grid;place-items:center;flex:none}
 .f{display:block;margin:0 0 12px}
 .f>span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
@@ -1146,7 +1148,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function openAdd(a,b,hour){
   const t1=hour!=null?String(hour).padStart(2,'0')+':00':'09:00',t2=hour!=null?String(Math.min(hour+1,23)).padStart(2,'0')+':00':'10:00';
   const canG=true;
-  openSheet('<h2>אירוע חדש'+X+'</h2><form id="af" novalidate>'+
+  openSheet('<h2><span class="h2t">אירוע חדש</span><button class="hsave" type="submit" form="af">שמירה</button>'+X+'</h2><form id="af" novalidate>'+
   '<label class="f"><span>כותרת</span><input name="title" required autocomplete="off" placeholder="למשל: שמירה, יציאה הביתה"></label>'+
   '<label class="f"><span>סוג</span><select name="type"><option value="ev">אירוע</option><option value="bday">יום הולדת</option></select></label>'+
   '<div class="two"><label class="f"><span>מתאריך</span><input type="date" name="s" value="'+iso(a)+'"><div class="hn" data-hn="s"></div></label>'+
