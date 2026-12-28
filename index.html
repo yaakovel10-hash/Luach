@@ -17,7 +17,6 @@
 <meta name="apple-mobile-web-app-title" content="לוח שנה">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Frank+Ruhl+Libre:wght@900&family=Rubik:wght@400;500;600;700;900&display=swap" media="print" onload="this.media='all';window.fontWait&&fontWait()">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Hebrew:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <style>
 /* VOICE: the phone's own calendar - quiet, dark, big numbers, nothing but the month
    IDEA: the Samsung calendar look the user lives in: rounded dark tiles, red Shabbat, blue Friday, white "today" square
@@ -110,12 +109,12 @@ h1,h2,h3,.card .tx b,.dph small,.empty b,.spanb b,.mi .tx,.sh h2{text-wrap-style
 :root[data-wc] .wk span{font-family:'Amatic SC',cursive;font-size:18px;font-weight:700;color:#6b665d}
 :root[data-wc] .ttl .mn,:root[data-wc] .mwm,:root[data-wc] .hwm{display:none!important}
 /* כתב יד בצבעי מים: גופן כתב יד, הטיה שונה לכל יום, דיו שנספג בנייר */
-:root[data-wc] .grid .cell .dn b,:root[data-wc] .wcmn b,:root[data-wc] .wk span{font-family:'Playpen Sans Hebrew','Amatic SC',cursive}
-:root[data-wc] .grid .cell .dn b{font-size:17px;font-weight:600;display:inline-block;transform:translate(var(--wx,0),var(--wy,0)) rotate(var(--wr,0)) scale(var(--ws,1));opacity:var(--wo,1);filter:hue-rotate(var(--wh,0deg));color:#3b4a5c;text-shadow:0 0 1.5px #3b4a5c55,.4px .3px 0 #3b4a5c33}
+:root[data-wc] .grid .cell .dn b,:root[data-wc] .wcmn b,:root[data-wc] .wk span{font-family:'Amatic SC',cursive}
+:root[data-wc] .grid .cell .dn b{font-size:23px;font-weight:700;display:inline-block;transform:translate(var(--wx,0),var(--wy,0)) rotate(var(--wr,0)) scale(var(--ws,1));opacity:var(--wo,1);filter:hue-rotate(var(--wh,0deg));color:#3b4a5c;text-shadow:0 0 1.5px #3b4a5c55,.4px .3px 0 #3b4a5c33}
 :root[data-wc] .grid .cell.f6 .dn b{color:#a8473e;text-shadow:0 0 1.5px #a8473e55}
-:root[data-wc] .grid .cell .dn small{font-family:'Playpen Sans Hebrew','Amatic SC',cursive;transform:rotate(calc(var(--wr,0) * -.6));display:inline-block;color:#7a746a}
-:root[data-wc] .wcmn b{font-size:28px;font-weight:600;color:#3b4a5c;display:inline-block;transform:rotate(-2deg);text-shadow:0 0 2px #3b4a5c44}
-:root[data-wc] .wk span{font-size:13px;font-weight:400}
+:root[data-wc] .grid .cell .dn small{transform:rotate(calc(var(--wr,0) * -.6));display:inline-block;color:#7a746a}
+:root[data-wc] .wcmn b{font-size:36px;font-weight:700;color:#3b4a5c;display:inline-block;transform:rotate(-2deg);text-shadow:0 0 2px #3b4a5c44}
+:root[data-wc] .wk span{font-size:18px;font-weight:700}
 :root[data-wc] .wk span:nth-child(odd){transform:rotate(-2deg);display:inline-block}:root[data-wc] .wk span:nth-child(even){transform:rotate(1.5deg);display:inline-block}
 /* סליידר ניגודיות: המשבצות בולטות יותר מהרקע, והכתב בהתאם */
 :root{--con:0}
