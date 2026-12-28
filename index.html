@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>לוח שנה</title>
-<script>try{var th=JSON.parse(localStorage.getItem('luach.theme')||'"auto"');if(th!=='auto')document.documentElement.style.colorScheme=th}catch(e){}</script>
+<script>try{var th=JSON.parse(localStorage.getItem('luach.theme')||'"auto"');if(th!=='auto')document.documentElement.style.colorScheme=th;if(JSON.parse(localStorage.getItem('luach.wc')||'0')){document.documentElement.dataset.wc='1';document.documentElement.style.colorScheme='light';setTimeout(function(){delete document.documentElement.dataset.cell},0)}}catch(e){}</script>
 <script>try{document.documentElement.style.setProperty('--con',(+JSON.parse(localStorage.getItem('luach.con')||'0')||0)/100);if(JSON.parse(localStorage.getItem('luach.bigfit')||'"full"')==='cap')document.documentElement.dataset.bigfit='cap';if(JSON.parse(localStorage.getItem('luach.mwm')||'"on"')==='off')document.documentElement.dataset.mwm='off';if(JSON.parse(localStorage.getItem('luach.mwmpos')||'"head"')==='head')document.documentElement.dataset.mwmpos='head';if(JSON.parse(localStorage.getItem('luach.pal'))==='old')document.documentElement.dataset.pal='old';if(JSON.parse(localStorage.getItem('luach.cellst')||'"big"')==='big')document.documentElement.dataset.cell='big';if(JSON.parse(localStorage.getItem('luach.chipst')||'"side"')==='side')document.documentElement.dataset.chip='side'}catch(e){}</script>
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="לוח שנה">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@900&family=Rubik:wght@400;500;600;700;900&display=swap" media="print" onload="this.media='all';window.fontWait&&fontWait()">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Frank+Ruhl+Libre:wght@900&family=Rubik:wght@400;500;600;700;900&display=swap" media="print" onload="this.media='all';window.fontWait&&fontWait()">
 <style>
 /* VOICE: the phone's own calendar - quiet, dark, big numbers, nothing but the month
    IDEA: the Samsung calendar look the user lives in: rounded dark tiles, red Shabbat, blue Friday, white "today" square
@@ -88,6 +88,22 @@ h1,h2,h3,.card .tx b,.dph small,.empty b,.spanb b,.mi .tx,.sh h2{text-wrap-style
 .zsel summary{padding:12px 0;font-weight:600;cursor:pointer}
 .zsr{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:16px}
 .zsr input{width:22px;height:22px;accent-color:var(--acc)}
+/* ===== לוח בצבעי מים ===== */
+:root[data-wc]{--bg:#f4efe6}
+:root[data-wc] body{background:#f4efe6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E")}
+.wcart{margin:2px 2px 0;transition:height .35s var(--ease)}
+.wcpic{width:100%;height:100%;border-radius:6px;overflow:hidden;box-shadow:0 1px 0 #0000000d}
+.wcpic svg,.wcpic img{width:100%;height:100%;display:block;object-fit:cover}
+.wcmn{text-align:center;margin:4px 0 2px;font-family:'Amatic SC',cursive;color:#3d3a35;line-height:1}
+.wcmn b{font-size:34px;font-weight:700;letter-spacing:1px}
+:root[data-wc] .grid .cell>.bg{background:transparent!important;box-shadow:none!important}
+:root[data-wc] .grid .cell.sel>.bg{box-shadow:inset 0 0 0 1.5px #3d3a3588!important;border-radius:12px}
+:root[data-wc] .grid .cell .dn b{font-family:'Amatic SC',cursive;font-size:24px;font-weight:700;color:#3d3a35}
+:root[data-wc] .grid .cell.f6 .dn b{color:#b5473f}
+:root[data-wc] .grid .cell.out{opacity:.35}
+:root[data-wc] .grid .cell.tdy .dn b{color:#1f6fb2!important;background:none!important;box-shadow:none!important}
+:root[data-wc] .wk span{font-family:'Amatic SC',cursive;font-size:18px;font-weight:700;color:#6b665d}
+:root[data-wc] .ttl .mn,:root[data-wc] .mwm,:root[data-wc] .hwm{display:none!important}
 /* סליידר ניגודיות: המשבצות בולטות יותר מהרקע, והכתב בהתאם */
 :root{--con:0}
 :root[data-cell=big] .grid .cell:not(.out) .bigd{opacity:calc(.17 + var(--con)*.28)}
@@ -638,11 +654,13 @@ function setTitle(main1,sub1,tg,short){$('ttl').innerHTML=esc(main1).replace(/ \
 const SHORT=[[/^ערב ראש השנה/,'ערב ר״ה'],[/^ערב יום כיפור/,'ערב יוה״כ'],[/^חול המועד/,'חוה״מ'],[/^הושענא רבה/,'הושע״ר'],[/^שמיני עצרת/,'שמח״ת'],[/^חנוכה/,'חנוכה'],[/^צום עשרה בטבת/,'י׳ בטבת'],[/^תענית אסתר/,'ת׳ אסתר'],[/^שביעי של פסח/,'שביעי פסח'],[/^צום י״ז בתמוז/,'י״ז בתמוז'],[/^ראש חודש/,'ר״ח']];
 function shortName(it){if(it.e)return it.t;for(const[re,v]of SHORT)if(re.test(it.t))return v;return it.t.split(' · ')[0]}
 const LAND=()=>innerWidth>innerHeight&&innerHeight<620;
-function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClientRect().bottom;const vh=window.visualViewport?visualViewport.height:innerHeight;const land=LAND();return Math.max(land?34:64,Math.floor((vh-hb-(land?34:40)-(land?14:96)-(weeks-1)*4)/weeks))}
+function fullRowH(weeks){const hb=document.querySelector('.top').getBoundingClientRect().bottom;const vh=window.visualViewport?visualViewport.height:innerHeight;const land=LAND();return Math.max(land?34:56,Math.floor((vh-hb-(land?34:40)-(land?14:96)-ARTH()-(WC()?12:0)-(weeks-1)*4)/weeks))}
 const rowFor=(open,full)=>open&&!LAND()?ROWC:full;
 const ROWC=54;
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-const BIG=()=>document.documentElement.dataset.cell==='big';
+const BIG=()=>document.documentElement.dataset.cell==='big'&&!WC();
+const WC=()=>document.documentElement.dataset.wc==='1';
+const ARTH=()=>WC()?(S.open&&!LAND()?84:Math.round(Math.min(190,innerWidth*.42))):0;
 // every letter/digit gets the same width (half the square), so all dates look the same size
 /* big date: Frank Ruhl Libre Black (book-style Hebrew serif). Every tile uses the same scale (a two-letter date fills the width), so all letters keep the same stroke weight; single letters sit centred, wide pairs and ל / final letters may be clipped a little */
 const BFONT='900 100px "Frank Ruhl Libre",Rubik,sans-serif';let BBC={},BA=.45;const _bcx=document.createElement('canvas').getContext('2d');
@@ -653,6 +671,99 @@ function bigBox(t){const isD=/^\d+$/.test(t),key=(isD?'d':'h')+t;if(BBC[key])ret
   const ref=_bcx.measureText(isD?'28':'כח'),W=((ref.actualBoundingBoxRight||ref.width/2)+(ref.actualBoundingBoxLeft||ref.width/2))*1.08;
   return BBC[key]=[-W/2,-asc,W,asc+desc].map(v=>+v.toFixed(2)).join(' ')}
 function bigSvg(t){t=t.replace(/[׳״'"]/g,'');return '<svg class="bigd" viewBox="'+bigBox(t)+'" preserveAspectRatio="none" aria-hidden="true"><text x="0" y="0" text-anchor="middle" direction="ltr">'+t+'</text></svg>'}
+/* ===== לוח בצבעי מים: ציור לכל חודש (מצויר בקוד), עם אפשרות להחליף בתמונה משלך ===== */
+const WCDEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+ +'<filter id="wcf" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="14" result="d"/><feGaussianBlur in="d" stdDeviation="1" result="b"/>'
+ +'<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.9 1.12" result="ga"/><feComposite in="b" in2="ga" operator="in" result="c"/>'
+ +'<feMorphology in="c" operator="erode" radius="1.2" result="er"/><feComposite in="c" in2="er" operator="out" result="edge"/><feColorMatrix in="edge" type="matrix" values="0.7 0 0 0 0 0 0.7 0 0 0 0 0 0.7 0 0 0 0 0 0.55 0" result="ed"/><feMerge><feMergeNode in="c"/><feMergeNode in="ed"/></feMerge></filter>'
+ +'<filter id="wcs" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" result="d"/><feGaussianBlur in="d" stdDeviation="0.6"/></filter>'
+ +'<filter id="wcp"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 .97 0 0 0 0 .95 0 0 0 0 .91 0 0 0 -.18 .24"/></filter>'
+ +'</defs></svg>';
+const SKY=(a,b,c)=>'<linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset=".6" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient>';
+const blob=(cx,cy,r,f,o)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+f+'" opacity="'+(o||.85)+'"/>';
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+const WCART={
+ // תשרי: רימונים על ענף
+ 7:()=>'<defs>'+SKY('#f3d9b8','#f7e6cf','#f4ead9')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'
+  +'<path d="M40 70 Q260 40 560 90" stroke="#6b4a33" stroke-width="7" fill="none"/>'
+  +'<g fill="#5f8a4c" opacity=".85"><path d="M150 62 q-40 -30 -60 10 q30 10 60 -10z"/><path d="M330 50 q20 -40 60 -20 q-20 30 -60 20z"/><path d="M450 70 q40 -20 60 15 q-35 10 -60 -15z"/><path d="M250 52 q-10 40 -45 45 q0 -35 45 -45z"/></g>'
+  +'<path d="M200 70 L200 95" stroke="#6b4a33" stroke-width="4"/><path d="M400 78 L400 110" stroke="#6b4a33" stroke-width="4"/>'
+  +blob(200,165,72,'#b8323a')+blob(185,150,40,'#d9545a',.6)+'<path d="M178 95 l8 -18 l8 14 l8 -16 l8 18z" fill="#8f2229"/>'
+  +blob(400,185,62,'#a62b33')+blob(388,172,32,'#d6585e',.55)+'<path d="M383 125 l7 -15 l7 12 l7 -14 l7 16z" fill="#8f2229"/>'
+  +'<ellipse cx="300" cy="268" rx="230" ry="16" fill="#d8b99a" opacity=".6"/>',
+ // חשוון: גשם על גבעות
+ 8:()=>'<defs>'+SKY('#7f8c9c','#a9b5c2','#d3dbe0')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'
+  +blob(150,70,70,'#6d7887',.8)+blob(240,60,85,'#76808f',.8)+blob(360,75,75,'#6b7684',.8)+blob(470,65,80,'#7a8594',.8)
+  +(()=>{let s='<g stroke="#8394a7" stroke-width="2.5" opacity=".7">';const r=rnd(7);for(let i=0;i<70;i++){const x=20+r()*560,y=100+r()*120;s+='<path d="M'+x.toFixed(0)+' '+y.toFixed(0)+' l-8 22"/>'}return s+'</g>'})()
+  +'<path d="M0 220 Q120 170 250 210 T600 195 L600 300 L0 300Z" fill="#6f9a5a"/><path d="M0 250 Q200 225 360 250 T600 245 L600 300 L0 300Z" fill="#8db46b"/>'
+  +'<path d="M440 210 l0 -40 M440 180 q-18 -6 -24 -22 M440 175 q16 -8 22 -24" stroke="#4d3b2c" stroke-width="5" fill="none"/>'+blob(440,160,22,'#5e8a4a',.8),
+ // כסלו: חנוכייה בחלון בלילה
+ 9:()=>'<defs>'+SKY('#1f2d55','#34477a','#56628f')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'
+  +(()=>{let s='';const r=rnd(3);for(let i=0;i<40;i++)s+=blob((r()*600).toFixed(0),(r()*150).toFixed(0),(1+r()*1.8).toFixed(1),'#fff8d8',.8);return s})()
+  +'<rect x="0" y="230" width="600" height="70" fill="#8a6a4e"/><rect x="0" y="222" width="600" height="12" fill="#a8835f"/>'
+  +'<g fill="#d9a441"><rect x="292" y="160" width="16" height="64"/><path d="M240 224 h120 l-20 -10 h-80z"/>'
+  +[0,1,2,3,5,6,7,8].map(i=>{const x=150+i*37.5;return '<path d="M'+(x)+' 160 Q'+(x)+' 205 300 205" stroke="#d9a441" stroke-width="7" fill="none"/>'}).join('')+'</g>'
+  +[0,1,2,3,4,5,6,7,8].map(i=>{const x=150+i*37.5,y=i===4?118:138;return '<rect x="'+(x-5)+'" y="'+y+'" width="10" height="'+(i===4?42:24)+'" fill="#f3efe6"/><path d="M'+x+' '+(y-26)+' q10 14 0 22 q-10 -8 0 -22z" fill="#ffcf5a"/>'+blob(x,y-12,18,'#ffd97a',.35)}).join(''),
+ // טבת: חרמון מושלג
+ 10:()=>'<defs>'+SKY('#a9c3dc','#d0deea','#eef2f4')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'
+  +'<path d="M0 200 L120 110 L200 150 L300 60 L390 140 L460 100 L600 170 L600 300 L0 300Z" fill="#8ea3bd"/>'
+  +'<path d="M255 100 L300 60 L345 104 L325 98 L300 115 L280 96Z M95 128 L120 110 L148 130 L120 124Z M440 115 L460 100 L485 120 L462 113Z" fill="#fbfcfd"/>'
+  +'<path d="M0 235 Q160 200 320 230 T600 220 L600 300 L0 300Z" fill="#f4f6f8"/>'
+  +[[80,250],[120,262],[480,245],[530,258],[560,250]].map(([x,y])=>'<path d="M'+x+' '+(y-70)+' L'+(x+22)+' '+y+' L'+(x-22)+' '+y+'Z" fill="#355e4c"/><path d="M'+x+' '+(y-70)+' L'+(x+10)+' '+(y-40)+' L'+(x-10)+' '+(y-40)+'Z" fill="#f4f6f8" opacity=".8"/>').join(''),
+ // שבט: שקדיות
+ 11:()=>'<defs>'+SKY('#a8c2df','#d7e1ea','#f4dccf')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'
+  +'<path d="M0 200 Q150 150 300 185 T600 170 L600 300 L0 300Z" fill="#7d9e6a"/><path d="M0 245 Q200 220 380 240 T600 236 L600 300 L0 300Z" fill="#a8bd72"/>'
+  +[[150,1],[430,.85]].map(([x,k])=>'<path d="M'+x+' 290 L'+x+' 170 M'+x+' 210 L'+(x-40*k)+' 160 M'+x+' 200 L'+(x+45*k)+' 150" stroke="#5a4232" stroke-width="'+(8*k)+'" fill="none"/>'
+   +blob(x,140,70*k,'#f6cbd6')+blob(x-55*k,160,45*k,'#f8d7df')+blob(x+60*k,150,48*k,'#f4c1cf')+blob(x+15*k,110,40*k,'#fbe3e8')+blob(x-20*k,145,20*k,'#e08da5',.6)+blob(x+35*k,130,16*k,'#e08da5',.6)).join(''),
+ // אדר: מסכה ורעשן
+ 12:()=>'<defs>'+SKY('#f6e0ef','#efe7f6','#e3eef7')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'
+  +(()=>{let s='';const r=rnd(11),cs=['#e4572e','#f3a712','#29335c','#669bbc','#a8c686','#c05299'];for(let i=0;i<70;i++)s+='<rect x="'+(r()*600).toFixed(0)+'" y="'+(r()*300).toFixed(0)+'" width="8" height="4" fill="'+cs[i%6]+'" transform="rotate('+(r()*180).toFixed(0)+' '+(r()*600).toFixed(0)+' 150)" opacity=".75"/>';return s})()
+  +'<path d="M180 120 Q300 70 420 120 Q440 180 380 200 Q330 205 300 175 Q270 205 220 200 Q160 180 180 120Z" fill="#7a3fa0"/>'
+  +'<ellipse cx="250" cy="150" rx="28" ry="18" fill="#f6eefa"/><ellipse cx="350" cy="150" rx="28" ry="18" fill="#f6eefa"/>'
+  +'<path d="M180 120 q-40 -50 -10 -80 q10 40 40 60z" fill="#f3a712"/><path d="M420 120 q40 -50 10 -80 q-10 40 -40 60z" fill="#e4572e"/>'
+  +'<path d="M300 180 L300 270" stroke="#8a5a3c" stroke-width="8"/>',
+ // ניסן: כלניות באביב
+ 1:()=>'<defs>'+SKY('#8fc1e8','#c4def0','#eef4e6')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'
+  +'<path d="M0 170 Q150 135 300 160 T600 150 L600 300 L0 300Z" fill="#8ab06a"/><path d="M0 215 Q200 190 380 210 T600 205 L600 300 L0 300Z" fill="#9fc274"/>'
+  +(()=>{let s='';const r=rnd(5);for(let i=0;i<26;i++){const x=20+r()*560,y=200+r()*90,k=.6+r()*.8;s+='<path d="M'+x.toFixed(0)+' '+(y+22*k).toFixed(0)+' l0 '+(-22*k).toFixed(0)+'" stroke="#4f7a3a" stroke-width="2"/>'+blob(x.toFixed(0),y.toFixed(0),(11*k).toFixed(1),i%5?'#d7263d':'#f2f2f2',.9)+blob(x.toFixed(0),y.toFixed(0),(3.5*k).toFixed(1),'#222',.8)}return s})(),
+ // אייר: מדורה בערב
+ 2:()=>'<defs>'+SKY('#2d3561','#c05c7e','#f3826f')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'
+  +'<path d="M0 200 Q200 170 380 195 T600 185 L600 300 L0 300Z" fill="#3b2f4a"/>'
+  +'<g stroke="#5a3a22" stroke-width="12" stroke-linecap="round"><path d="M250 270 L350 220"/><path d="M350 270 L250 220"/><path d="M300 275 L300 215"/></g>'
+  +'<path d="M300 110 Q345 170 330 230 Q300 250 270 230 Q255 170 300 110Z" fill="#f8961e"/><path d="M300 150 Q325 190 315 230 Q300 240 285 230 Q278 190 300 150Z" fill="#ffd166"/>'+blob(300,200,90,'#f9844a',.25),
+ // סיון: שדות חיטה
+ 3:()=>'<defs>'+SKY('#9cc7ec','#d6e8f2','#fbf1d6')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'+blob(470,70,30,'#fff3c4',.9)
+  +'<path d="M0 160 Q160 140 320 160 T600 150 L600 300 L0 300Z" fill="#e3b85a"/><path d="M0 200 Q220 180 400 200 T600 195 L600 300 L0 300Z" fill="#d9a441"/>'
+  +(()=>{let s='<g stroke="#b9862e" stroke-width="2">';const r=rnd(13);for(let i=0;i<60;i++){const x=r()*600,y=210+r()*85;s+='<path d="M'+x.toFixed(0)+' '+(y+20).toFixed(0)+' q2 -14 0 -26"/><ellipse cx="'+x.toFixed(0)+'" cy="'+(y-8).toFixed(0)+'" rx="2.5" ry="7" fill="#c79436"/>'}return s+'</g>'})(),
+ // תמוז: ים
+ 4:()=>'<defs>'+SKY('#4ea8de','#90cdf4','#e0f4ff')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'+blob(110,70,34,'#fff6c9',.95)
+  +'<rect y="150" width="600" height="80" fill="#2f86c1"/><path d="M0 175 q30 -8 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="#bfe3f7" stroke-width="3" fill="none" opacity=".8"/>'
+  +'<path d="M0 225 Q150 205 300 222 T600 215 L600 300 L0 300Z" fill="#f2d7a7"/><path d="M0 230 Q150 210 300 227 T600 220" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/>'
+  +'<path d="M470 270 L470 200" stroke="#7a5236" stroke-width="5"/><path d="M420 205 Q470 150 520 205Z" fill="#e4572e"/>',
+ // אב: חומות ירושלים בשקיעה
+ 5:()=>'<defs>'+SKY('#f4a259','#f6c47c','#f7e3c0')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'
+  +'<path d="M0 230 L0 150 h40 v-12 h20 v12 h40 v-12 h20 v12 h40 v-12 h20 v12 h60 l0 -30 h50 v30 h70 v-12 h20 v12 h40 v-12 h20 v12 h60 v-12 h20 v12 h60 L600 230Z" fill="#c79a5e"/>'
+  +'<path d="M300 120 Q330 70 360 120Z" fill="#e0a64a"/><rect x="297" y="120" width="66" height="30" fill="#d9b27c"/>'
+  +'<path d="M0 230 L600 230 L600 300 L0 300Z" fill="#b98c5a"/><g fill="#a77a4c" opacity=".6">'+[60,170,280,390,500].map(x=>'<rect x="'+x+'" y="170" width="14" height="22" rx="7"/>').join('')+'</g>',
+ // אלול: שופר במדבר בזריחה
+ 6:()=>'<defs>'+SKY('#f7c59f','#f9dcc0','#efe6d8')+'</defs><rect width="600" height="300" fill="url(#sg)"/>'+blob(300,170,60,'#fbe3b0',.9)
+  +'<path d="M0 190 Q120 150 260 185 T600 175 L600 300 L0 300Z" fill="#d9a877"/><path d="M0 235 Q180 205 360 230 T600 225 L600 300 L0 300Z" fill="#c78f5d"/>'
+  +'<path d="M150 250 Q300 270 420 200 Q450 175 440 150 Q430 140 425 160 Q410 200 300 235 Q220 250 160 238Z" fill="#e8d3a8"/><path d="M150 250 Q155 240 160 238" stroke="#8a6a4e" stroke-width="6"/>'
+};
+const WC_GREG=[10,11,12,1,2,3,4,5,6,7,8,9];// ינואר→טבת ... דצמבר→כסלו
+function wcKey(m){return S.mode==='heb'?'h'+(m.h.m===13?12:m.h.m):'g'+ymd(m.s)[1]}
+function wcScene(m){const hm=S.mode==='heb'?(m.h.m===13?12:m.h.m):WC_GREG[ymd(m.s)[1]-1];return (WCART[hm]||WCART[1])()}
+
+function wcBanner(m){
+  const k=wcKey(m);let img=null;try{img=localStorage.getItem('luach.wcimg.'+k)}catch(e){}
+  const hn=hmName(m.h.m,m.h.y),gn=(()=>{const x1=ymd(m.s)[1],x2=ymd(m.s+m.n-1)[1];return x1===x2?GMs[x1-1]:GMs[x1-1]+' – '+GMs[x2-1]})();
+  const name=S.mode==='heb'?hn:GM[ymd(m.s)[1]-1];
+  const pic=img?'<img src="'+img+'" alt="">':'<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice"><g filter="url(#wcf)">'+wcScene(m)+'</g><rect width="600" height="300" filter="url(#wcp)"/></svg>';
+  return '<div class="wcart" style="height:'+ARTH()+'px"><div class="wcpic">'+pic+'</div></div><div class="wcmn"><b>'+esc(name)+'</b></div>';
+}
+function wcSetImg(k,file){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const W=900,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  try{localStorage.setItem('luach.wcimg.'+k,c.toDataURL('image/jpeg',.82))}catch(e){alert('אין מספיק מקום לשמור את התמונה')}render()};im.src=fr.result};fr.readAsDataURL(file)}
+document.body.insertAdjacentHTML('beforeend',WCDEFS);
 function rMonth(){
   const m=monthOf(S.cursor);
   if(S.mode==='heb'){const y=m.h.y,cy=hebFromRD(TODAY).y,x1=ymd(m.s)[1],x2=ymd(m.s+m.n-1)[1];setTitle(hmName(m.h.m,y)+(y!==cy?' '+gem(y):''),monthsOnly(m.s,m.s+m.n-1),[m.s,m.s+m.n-1],x1===x2?GMs[x1-1]:GMs[x1-1]+' – '+GMs[x2-1])}
@@ -660,7 +771,8 @@ function rMonth(){
   const st=m.s-dow(m.s),weeks=Math.ceil((dow(m.s)+m.n)/7);
   if(S.open&&!(S.sel>=st&&S.sel<st+weeks*7))S.open=false;
   const full=fullRowH(weeks);BA=Math.round(Math.max(.25,Math.min(2,(main.clientWidth||innerWidth)/7/Math.max(40,full)))*20)/20;const mx=Math.max(1,Math.floor((full-(LAND()?24:40))/(LAND()?18:30)));
-  let h='<div class="wk">'+WD2.map((w,i)=>'<span class="f'+i+'">'+w+'</span>').join('')+'</div><div class="grid noanim'+(S.open&&!LAND()?' compact':'')+'" id="grid" style="--rh:'+rowFor(S.open,full)+'px">';
+  let h=WC()?wcBanner(m):'';
+  h+='<div class="wk">'+WD2.map((w,i)=>'<span class="f'+i+'">'+w+'</span>').join('')+'</div><div class="grid noanim'+(S.open&&!LAND()?' compact':'')+'" id="grid" style="--rh:'+rowFor(S.open,full)+'px">';
   for(let i=0;i<weeks*7;i++){const rd=st+i;const its=itemsFor(rd);const out=rd<m.s||rd>=m.s+m.n;
     const list=its.length>mx?its.slice(0,mx-1):its;
     h+='<div class="cell f'+dow(rd)+(out?' out':'')+(rd===TODAY?' tdy':'')+(S.open&&rd===S.sel?' sel':'')+(its.some(x=>x.k==='hol')?' holi':'')+'" data-rd="'+rd+'"><i class="bg"></i>'+(BIG()?bigSvg(prim(rd)):'')+'<div class="clip"><div class="dn"><b>'+prim(rd)+'</b><small>'+esc(second(rd))+'</small></div>'+
@@ -858,6 +970,8 @@ function openSettings(){
   (NATIVE?'<div class="f"><span>תזכורת לפני אירוע</span><div class="palsw" id="remsw">'+[[0,'בזמן'],[10,'10 דק׳'],[30,'30 דק׳'],[60,'שעה'],[-1,'בלי']].map(([v,n])=>'<button data-rem="'+v+'">'+n+'</button>').join('')+'</div></div>':'')+
   '<div class="f"><span>מצב תצוגה</span><div class="palsw" id="thsw"><button data-th="auto">אוטומטי</button><button data-th="light">בהיר</button><button data-th="dark">כהה</button></div></div>'+
   '<div class="f fcon"><span>ניגודיות המשבצות</span><div class="conrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><input type="range" class="consl" id="consl" min="0" max="100" step="1" value="'+(+LS.get('con',0)||0)+'" style="--p:'+(+LS.get('con',0)||0)+'"><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><output id="conv">'+(+LS.get('con',0)||0)+'%</output></div></div>'+
+  '<div class="f"><span>סגנון הלוח</span><div class="palsw" id="wcsw"><button data-wc="0">רגיל</button><button data-wc="1">צבעי מים</button></div></div>'+
+  (WC()?'<div class="f"><span>הציור של החודש המוצג</span><div class="palsw"><button id="wcpick">תמונה מהגלריה</button><button id="wcreset">חזרה לציור</button></div><input type="file" id="wcfile" accept="image/*" hidden></div>':'')+
   '<div class="f"><span>סגנון הימים</span><div class="palsw" id="cellsw"><button data-cs="norm">רגיל</button><button data-cs="big">תאריך גדול</button></div></div>'+
   '<div class="f"><span>התאריך הגדול כשהלוח פרוס</span><div class="palsw" id="bfsw"><button data-bf="full">מתוח עד למעלה</button><button data-bf="cap">בלי מתיחה</button></div></div>'+
   '<div class="f"><span>כיתוב האירועים</span><div class="palsw" id="chipsw"><button data-ch="side">פס בצד</button><button data-ch="fill">פס צבעוני</button></div></div>'+
@@ -891,6 +1005,9 @@ function openSettings(){
   sh.querySelectorAll('#mwpos button').forEach(b=>b.onclick=()=>{const v=b.dataset.p;if(v==='head')document.documentElement.dataset.mwmpos='head';else delete document.documentElement.dataset.mwmpos;LS.set('mwmpos',v);pMark()});
   const wMark=()=>sh.querySelectorAll('#mwmsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===(document.documentElement.dataset.mwm==='off'?'off':'on'))));wMark();
   sh.querySelectorAll('#mwmsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.w;if(v==='off')document.documentElement.dataset.mwm='off';else delete document.documentElement.dataset.mwm;LS.set('mwm',v);wMark()});
+  const wcMark=()=>sh.querySelectorAll('#wcsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wc===(WC()?'1':'0'))));wcMark();
+  sh.querySelectorAll('#wcsw button').forEach(b=>b.onclick=()=>{const on=b.dataset.wc==='1';LS.set('wc',on?1:0);if(on){document.documentElement.dataset.wc='1';document.documentElement.style.colorScheme='light';delete document.documentElement.dataset.cell}else{delete document.documentElement.dataset.wc;if(LS.get('cellst','big')==='big')document.documentElement.dataset.cell='big';const t=LS.get('theme','auto');document.documentElement.style.colorScheme=t==='auto'?'':t}wcMark();render();closeSheet();setTimeout(openSettings,350)});
+  {const p=sh.querySelector('#wcpick'),f=sh.querySelector('#wcfile'),r=sh.querySelector('#wcreset');if(p){p.onclick=()=>f.click();f.onchange=()=>{const fl=f.files[0];if(fl)wcSetImg(wcKey(monthOf(S.cursor)),fl)};r.onclick=()=>{try{localStorage.removeItem('luach.wcimg.'+wcKey(monthOf(S.cursor)))}catch(e){}render()}}}
   const csMark=()=>sh.querySelectorAll('#cellsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cs===(document.documentElement.dataset.cell||'norm'))));csMark();
   sh.querySelectorAll('#cellsw button').forEach(b=>b.onclick=()=>{const v=b.dataset.cs;if(v==='big')document.documentElement.dataset.cell='big';else delete document.documentElement.dataset.cell;LS.set('cellst',v);csMark();render()});
   sh.querySelectorAll('.palsw button[data-pal]').forEach(b=>b.onclick=()=>{const v=b.dataset.pal;if(v==='old')document.documentElement.dataset.pal='old';else delete document.documentElement.dataset.pal;LS.set('pal',v);palMark()});
