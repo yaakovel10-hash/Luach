@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     static volatile boolean visible;
     WebView web;
     GeolocationPermissions.Callback geoCb;
+    android.webkit.ValueCallback<Uri[]> fileCb;
     String geoOrigin;
 
     @Override
@@ -50,6 +51,14 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
+            public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try { startActivityForResult(p.createIntent(), 3); } catch (Exception e) { fileCb = null; return false; }
+                return true;
+            }
+
+            @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
                 if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) { cb.invoke(origin, true, false); return; }
                 geoCb = cb; geoOrigin = origin;
@@ -73,6 +82,12 @@ public class MainActivity extends Activity {
             geoCb.invoke(geoOrigin, ok, false);
             geoCb = null;
         }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (req == 3 && fileCb != null) { fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); fileCb = null; return; }
+        super.onActivityResult(req, res, data);
     }
 
     @Override
