@@ -756,12 +756,15 @@ const WCART={
 };
 const WC_GREG=[10,11,12,1,2,3,4,5,6,7,8,9];// ינואר→טבת ... דצמבר→כסלו
 function wcKey(m){return S.mode==='heb'?'h'+(m.h.m===13?12:m.h.m):'g'+ymd(m.s)[1]}
+const WCIMG={2:1,4:1,5:1,6:1,7:1,9:1,10:1,11:1};// ציורים אמיתיים שהעלית (תיקייה wc/)
+function wcHm(m){return S.mode==='heb'?(m.h.m===13?12:m.h.m):WC_GREG[ymd(m.s)[1]-1]}
 function wcScene(m){const hm=S.mode==='heb'?(m.h.m===13?12:m.h.m):WC_GREG[ymd(m.s)[1]-1];return (WCART[hm]||WCART[1])()}
 
 function wcBanner(m){
   const k=wcKey(m);let img=null;try{img=localStorage.getItem('luach.wcimg.'+k)}catch(e){}
   const hn=hmName(m.h.m,m.h.y),gn=(()=>{const x1=ymd(m.s)[1],x2=ymd(m.s+m.n-1)[1];return x1===x2?GMs[x1-1]:GMs[x1-1]+' – '+GMs[x2-1]})();
   const name=S.mode==='heb'?hn:GM[ymd(m.s)[1]-1];
+  if(!img&&WCIMG[wcHm(m)])img='wc/'+wcHm(m)+'.jpg';
   const pic=img?'<img src="'+img+'" alt="">':'<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice"><g filter="url(#wcf)">'+wcScene(m)+'</g><rect width="600" height="300" filter="url(#wcp)"/></svg>';
   return '<div class="wcart" style="height:'+ARTH()+'px"><div class="wcpic">'+pic+'</div></div><div class="wcmn"><b>'+esc(name)+'</b></div>';
 }
